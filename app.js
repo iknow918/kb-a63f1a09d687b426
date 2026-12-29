@@ -111,25 +111,32 @@ if(!M){M=L.map('lm',{zoomControl:false,maxZoom:19,minZoom:8}).setView([34.6895,1
 mids=picked();mbar();
 if(stay===true){deck(deckIds);paint();return}
 const fc=foc;foc=null;msel=fc;deck(fc?[fc]:[]);if(fc)mfold(false);setTimeout(()=>{M.invalidateSize();if(fc)M.setView(P[fc].ll,17,{animate:false});else fit();paint();cnt()},60)}
-// 고르기: 같은 줄 안에서는 여러 개를 더하고, 줄끼리는 겹친다. 아무것도 안 고르면 전부
+// 고르기: 불 켜진 것만 지도에 보인다. null = 전부, 빈 Set = 그 줄 끔
 const EC=[['스테이크','🥩'],['양식','🍛'],['면·만두','🍜'],['카페·빵','☕'],['술·안주','🍶']],DC=[['구경','📸'],['쇼핑','🛍️'],['온천','♨️']],GN=['산노미야','모토마치','항구','기타노','산 위','아리마','멀리'];
-const MF={c:new Set(),g:new Set(),fav:false,op:false};let mopen=true;
-const picked=()=>{const gs=[...MF.g].flatMap(n=>G[n][2]);return Object.keys(P).filter(i=>{const p=P[i];return(!MF.c.size||MF.c.has(p.c))&&(!MF.g.size||gs.includes(p.a))&&(!MF.fav||S.fav[i]&&!rank(i))&&(!MF.op||p.h[day]!=='x')})};
-const mclear=()=>{MF.c.clear();MF.g.clear();MF.fav=MF.op=false};
+const MF={eat:null,do:null,g:null,fav:false,op:false};let mopen=true;
+const ALL={eat:EC.map(x=>x[0]),do:DC.map(x=>x[0]),g:GN.map((_,j)=>String(j))};
+const lit=(k,v)=>!!MF[k]&&MF[k].has(v);
+const picked=()=>{const gs=MF.g&&[...MF.g].flatMap(n=>G[+n][2]);return Object.keys(P).filter(i=>{const p=P[i];return(!MF[p.k]||MF[p.k].has(p.c))&&(!gs||gs.includes(p.a))&&(!MF.fav||S.fav[i]&&!rank(i))&&(!MF.op||p.h[day]!=='x')})};
+const mclear=()=>{MF.eat=MF.do=MF.g=null;MF.fav=MF.op=false};
+// 전부가 켜져 있을 때 하나를 누르면 그것만 남고, 그다음부터는 더하고 뺀다. 다 켜지면 전부로 모인다. 동네는 다 끄면 전부로 돌아간다
+function flip(k,v){if(v==='*'){MF[k]=MF[k]||k==='g'?null:new Set();return}
+if(!MF[k]){MF[k]=new Set([v]);return}MF[k].has(v)?MF[k].delete(v):MF[k].add(v);if(MF[k].size===ALL[k].length||k==='g'&&!MF[k].size)MF[k]=null}
 const mfold=v=>{if(mopen!==v){mopen=v;mbar()}};
-function mbar(){const ch=(k,v,t,on)=>`<button class="mch ${on?'on':''}" data-m${k}="${v}" aria-pressed="${on}">${on?'✓ ':''}${t}</button>`,all=a=>a.every(x=>MF.c.has(x[0])),any=MF.c.size||MF.g.size||MF.fav||MF.op;
-const sum=[...[...EC,...DC].filter(x=>MF.c.has(x[0])).map(x=>x[1]+' '+x[0]),...[...MF.g].sort().map(n=>GN[n]),MF.fav?'♥':'',MF.op?'여는 곳만':''].filter(Boolean).join(', ')||'전부 보는 중';
-$('#mf').innerHTML=mopen?`<div class="mr"><small>먹기</small><div>${ch('a','eat','전부',all(EC))}${EC.map(x=>ch('c',x[0],x[1]+' '+x[0],MF.c.has(x[0])&&!all(EC))).join('')}</div></div>
-<div class="mr"><small>놀기</small><div>${ch('a','do','전부',all(DC))}${DC.map(x=>ch('c',x[0],x[1]+' '+x[0],MF.c.has(x[0])&&!all(DC))).join('')}</div></div>
-<div class="mr"><small>동네</small><div class="sl">${GN.map((n,j)=>ch('g',j,n,MF.g.has(j))).join('')}</div></div>
-<div class="mr"><small>날짜</small><div>${DAYS.map((d,j)=>ch('d',j,d[0],j===day)).join('')}${ch('o','1','여는 곳만',MF.op)}${ch('f','1','♥',MF.fav)}</div></div>
+function mbar(){const ch=(k,v,t,on)=>`<button class="mch ${on?'on':''}" data-m${k}="${v}" aria-pressed="${on}">${on?'✓ ':''}${t}</button>`,any=MF.eat||MF.do||MF.g||MF.fav||MF.op;
+const row=(k,a)=>ch('p',k+':*','전부',!MF[k])+a.map(x=>ch('p',k+':'+x[0],x[1],lit(k,x[0]))).join('');
+const nm={eat:'먹기',do:'놀기'},sm=k=>MF[k]?[...(k==='eat'?EC:DC)].filter(x=>MF[k].has(x[0])).map(x=>x[1]+' '+x[0]):[nm[k]+' 전부'];
+const sum=[...(MF.eat||MF.do?[...sm('eat'),...sm('do')]:['전부']),...(MF.g?[...MF.g].sort().map(n=>GN[+n]):[]),MF.op?'여는 곳만':'',MF.fav?'♥만':''].filter(Boolean).join(', ');
+$('#mf').innerHTML=mopen?`<div class="mr"><small>먹기</small><div>${row('eat',EC.map(x=>[x[0],x[1]+' '+x[0]]))}</div></div>
+<div class="mr"><small>놀기</small><div>${row('do',DC.map(x=>[x[0],x[1]+' '+x[0]]))}</div></div>
+<div class="mr"><small>동네</small><div class="sl">${row('g',GN.map((n,j)=>[String(j),n]))}</div></div>
+<div class="mr"><small>날짜</small><div>${DAYS.map((d,j)=>ch('d',j,d[0],j===day)).join('')}${ch('o','1','여는 곳만',MF.op)}${ch('f','1','♥만',MF.fav)}</div></div>
 <div class="mf2"><button data-mx ${any?'':'disabled'}>↺ 처음으로</button><button data-mo>접기 ▲</button></div>`:`<button class="msum" data-mo><span>${esc(sum)} · ${DAYS[day][0]}</span><b>고르기 ▼</b></button>`}
 const pad=()=>{const h=$('#mf').getBoundingClientRect().height+34;return{paddingTopLeft:[30,h+10],paddingBottomRight:[30,38],maxZoom:17}};
 const near=i=>Math.abs(P[i].ll[0]-34.69)<.03&&Math.abs(P[i].ll[1]-135.19)<.03;
 // 시내에 있는 곳부터 맞춰 보여 주고, 먼 곳은 「다 보기」로
-function fit(every){const c=mids.filter(near),a=every||MF.g.size||MF.fav||!c.length?mids:c;if(a.length)M.fitBounds(a.map(i=>P[i].ll),{...pad(),animate:false})}
-function cnt(){if(!M)return;const b=M.getBounds(),out=mids.filter(i=>!b.contains(P[i].ll)).length;$('#mn').innerHTML=mids.length?`${mids.length}곳${out?` · 화면 밖 ${out}곳 <u>다 보기</u>`:''}`:'맞는 곳이 없어요 <u>처음으로</u>';$('#mn').disabled=!!mids.length&&!out}
-function refil(){mids=picked();msel=null;deck([]);mbar();const b=M.getBounds();if(MF.g.size||MF.fav||!mids.some(i=>b.contains(P[i].ll)))fit();paint();cnt()}
+function fit(every){const c=mids.filter(near),a=every||MF.g||MF.fav||!c.length?mids:c;if(a.length)M.fitBounds(a.map(i=>P[i].ll),{...pad(),animate:false})}
+function cnt(){if(!M)return;const b=M.getBounds(),out=mids.filter(i=>!b.contains(P[i].ll)).length;$('#mn').innerHTML=mids.length?`${mids.length}곳${out?` · 화면 밖 ${out}곳 <u>다 보기</u>`:''}`:(MF.eat&&!MF.eat.size&&MF.do&&!MF.do.size?'다 꺼져 있어요':'맞는 곳이 없어요')+' <u>처음으로</u>';$('#mn').disabled=!!mids.length&&!out}
+function refil(){mids=picked();msel=null;deck([]);mbar();const b=M.getBounds();if(MF.g||MF.fav||!mids.some(i=>b.contains(P[i].ll)))fit();paint();cnt()}
 
 const TABS=[['today','동네','<path d="M3 21h18M5 21V10l5-4v15M10 9h9v12M13 13h3M13 17h3"/>'],['eat','먹기','<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 7h3zM17 3v18"/>'],['do','놀기','<path d="M7 4h10M8 20h8M8 4c0 6 2 5 2 8s-2 4-2 8M16 4c0 6-2 5-2 8s2 4 2 8M9 12h6"/>'],['map','지도','<path d="M12 21s-7-6.500-7-12a7 7 0 0 1 14 0c0 5.500-7 12-7 12z"/><circle cx="12" cy="9" r="2.500"/>'],['more','더보기','<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>']];
 let tab='today';const draw=()=>{({today,eat:()=>list('eat'),do:()=>list('do'),map,more})[tab]()};
@@ -137,10 +144,10 @@ function go(t,top=true){tab=TABS.some(x=>x[0]===t)?t:'today';$$('.v').forEach(v=
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(e.target===$('#sheet'))$('#sheet').close();return}const d=b.dataset;
 if(d.tab){history.replaceState(null,'','#'+d.tab);go(d.tab)}else if(d.day){day=+d.day;draw()}else if(d.open)sheet(d.open);else if('close'in d)$('#sheet').close();
 else if(d.fil){fil[tab]=d.fil;draw()}else if('oo'in d){openOnly[tab]=!openOnly[tab];draw()}else if(d.sort){if(d.sort==='near'&&!pos&&!await locate()){toast('위치를 못 받았어요. 위치 권한을 켜 주세요');return}sort=d.sort;draw()}
-else if(d.mc){MF.c.has(d.mc)?MF.c.delete(d.mc):MF.c.add(d.mc);refil()}else if(d.ma){const a=(d.ma==='eat'?EC:DC).map(x=>x[0]),on=a.every(x=>MF.c.has(x));a.forEach(x=>on?MF.c.delete(x):MF.c.add(x));refil()}else if(d.mg){const n=+d.mg;MF.g.has(n)?MF.g.delete(n):MF.g.add(n);const x=$('.mr .sl').scrollLeft;refil();$('.mr .sl').scrollLeft=x}else if(d.md){day=+d.md;refil()}else if(d.mo==='1'){MF.op=!MF.op;refil()}else if(d.mf){MF.fav=!MF.fav;refil();if(MF.fav&&!mids.length)toast('「가고 싶어요」를 누른 곳이 아직 없어요')}else if('mx'in d){mclear();refil();fit()}else if('mo'in d)mfold(!mopen);else if(b.id==='mn'){if(!mids.length){mclear();refil();fit()}else fit(true)}
+else if(d.mp){const[k,v]=d.mp.split(':'),x=$('.mr .sl').scrollLeft;flip(k,v);refil();$('.mr .sl').scrollLeft=x}else if(d.md){day=+d.md;refil()}else if(d.mo==='1'){MF.op=!MF.op;refil()}else if(d.mf){MF.fav=!MF.fav;refil();if(MF.fav&&!mids.length)toast('「가고 싶어요」를 누른 곳이 아직 없어요')}else if('mx'in d){mclear();refil();fit()}else if('mo'in d)mfold(!mopen);else if(b.id==='mn'){if(!mids.length){mclear();refil();fit()}else fit(true)}
 else if(b.id==='me'){if(await locate()){if(MEP)MEP.remove();MEP=L.circleMarker(pos,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(M);M.setView(pos,16)}else toast('위치를 못 받았어요. 위치 권한을 켜 주세요')}
 else if(d.mk)mark(d.mk);else if('om'in d){foc=sel;mclear();history.replaceState(null,'','#map');go('map');$('#sheet').close()}
-else if(d.gm){mclear();MF.g.add(+d.gm);history.replaceState(null,'','#map');go('map')}
+else if(d.gm){mclear();MF.g=new Set([d.gm]);history.replaceState(null,'','#map');go('map')}
 else if(d.say){if(!window.speechSynthesis)return toast('이 폰에선 소리가 안 나요');const u=new SpeechSynthesisUtterance(SAY[+d.say][1]);u.lang='ja-JP';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}
 });
 function keep(){const s=$('#sheet'),t=s.scrollTop;s._k=1;sheet(sel);s.scrollTop=t;s._k=0}
