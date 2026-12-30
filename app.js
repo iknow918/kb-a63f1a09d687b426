@@ -4,7 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const DAYS=[['1일','금'],['2일','토'],['3일','일']],DATE=['2027-01-01','2027-01-02','2027-01-03'];
 let WX=[[61,2,8,96,38],[3,1,7,5,26],[3,2,7,6,25]],wxLive=false;
 // 동네 묶음. 순서나 날짜를 정해 주지 않는다(12-29 본인: 일정 나누지 말 것)
-const G=[['산노미야','역 앞 번화가. 스테이크집이 몰려 있어요',['산노미야','산노미야 북쪽','산노미야 남쪽']],['모토마치 · 난킨마치','지붕 있는 상점가와 차이나타운',['모토마치','난킨마치','모토마치 남쪽','모토마치 서쪽']],['항구 · 하버랜드 · 고베역','바다, 포트타워, 수족관, 쇼핑몰',['항구','하버랜드','고베역 북쪽']],['기타노 · 신고베','언덕 위 서양 집들과 허브엔 로프웨이',['기타노','신고베']],['산 위','마야산 야경, 롯코산 눈썰매',['산']],['아리마 온천','온천 마을',['아리마']],['멀리 나가기','하나 고르면 반나절은 쓰는 곳들',['스마','포트아일랜드','신나가타','마이코','히메지','산다']]];
+const G=[['산노미야','역 앞 번화가. 스테이크집이 몰려 있어요',['산노미야','산노미야 북쪽','산노미야 남쪽','산노미야 동쪽']],['모토마치 · 난킨마치','지붕 있는 상점가와 차이나타운',['모토마치','난킨마치','모토마치 남쪽','모토마치 서쪽','구 거류지']],['항구 · 하버랜드 · 고베역','바다, 포트타워, 수족관, 쇼핑몰',['항구','하버랜드','고베역 북쪽','신카이치']],['기타노 · 신고베','언덕 위 서양 집들과 허브엔 로프웨이',['기타노','신고베']],['산 위','마야산 야경, 롯코산 눈썰매',['산']],['아리마 온천','온천 마을',['아리마']],['멀리 나가기','하나 고르면 반나절은 쓰는 곳들',['스마','포트아일랜드','신나가타','마이코','히메지','산다']]];
 const HUB=[34.6943,135.1945],gOpen=new Set();
 const KEY='kobe27';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 S=Object.assign({fav:{},skip:{},went:{},ck:{}},S||{});
@@ -28,8 +28,10 @@ const min=t=>{const[a,b]=t.split(':');return a*60+ +b};
 const ranges=h=>h==='24'?[[0,1440]]:/\d/.test(h)?h.split(',').map(r=>r.split('-').map(min)):[];
 // 'open' 열림, 'shut' 그 시간엔 닫힘, 'x' 휴무, '?' 모름
 const at=(p,d,m)=>{const h=p.h[d];if(h==='x'){if(d>0&&ranges(p.h[d-1]).some(r=>m+1440<r[1]))return'open';return'x'}if(h==='?')return'?';if(ranges(h).some(r=>m>=r[0]&&m<r[1]))return'open';if(d>0&&ranges(p.h[d-1]).some(r=>m+1440<r[1]))return'open';return'shut'};
-const hh=h=>h==='x'?'쉬어요':h==='?'?'시간 확인 필요':h==='24'?'언제나':h.replace(/28:00/,'새벽 4:00').replace(/24:00/,'자정').replace(/-/g,' ~ ').replace(/,/g,' / ');
+const hh=h=>h==='x'?'쉬어요':h==='?'?'시간 확인 필요':h==='24'?'언제나':h.replace(/(2[5-9]):00/g,(_,x)=>`새벽 ${x-24}:00`).replace(/24:00/,'자정').replace(/-/g,' ~ ').replace(/,/g,' / ');
 const SRC={o:'공지로 확인했어요',h:'구글 지도에 새해 시간으로 올라온 거예요',u:'평소 시간이에요. 새해엔 다를 수 있으니 가기 전에 확인하세요'};
+// 엄마 카드(mom)와 본인이 저장한 릴스(ig, 게시물 코드)에서 온 곳
+const from=p=>[p.mom?'엄마 카드':'',p.ig?'저장한 릴스':''].filter(Boolean).join(', ');
 const stat=p=>{const h=p.h[day],n=jst();if(h==='x')return`<span class="x">${DAYS[day][0]} 휴무</span>`;if(h==='?')return'<span class="q">시간 확인 필요</span>';let s=`<span class="${p.s==='u'&&h!=='24'?'q':'o'}">${hh(h)}</span>`;if(n.d===day&&h!=='24')s=(at(p,day,n.m)==='open'?'<span class="o">지금 영업 시간</span> · ':'<span class="x">지금은 닫힘</span> · ')+s;return s+(p.s==='u'&&h!=='24'?' · 확인 필요':'')};
 const gm=p=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.j)}&query_place_id=${p.p}`;
 const gd=p=>`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.j)}&destination_place_id=${p.p}&travelmode=transit`;
@@ -40,7 +42,7 @@ const km=x=>x==null?'':x<1?`${Math.round(x*100)*10}m · `:`${x.toFixed(1)}km · 
 let tt;const TO=$('#toast'),toast=s=>{const t=TO;($('#sheet').open?$('#sheet'):document.body).append(t);t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
 const locate=()=>new Promise(r=>{if(!navigator.geolocation)return r(false);navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];r(true)},()=>r(false),{enableHighAccuracy:true,timeout:9000,maximumAge:60000})});
 const dayBar=()=>`<div class="days">${DAYS.map((d,i)=>`<button data-day="${i}" class="${i===day?'on':''}" aria-pressed="${i===day}">${d[0]}<small>${d[1]}요일</small></button>`).join('')}</div>`;
-const card=id=>{const p=P[id],k=rank(id);return`<button class="pl ${k?'dim':''}" data-open="${id}"><span class="ph"><img src="img/${id}.jpg" alt="" loading="lazy"></span><span class="tx"><b>${k?`<em class="tag">${k===2?'다녀옴':'안 갈 듯'}</em>`:''}${esc(p.n)}${S.fav[id]?' <span class="mine">♥</span>':''}</b><p>${esc(p.o)}</p><span class="meta">${p.e} ${km(dist(p))}${esc(p.a)}<br>구글 ${p.st.toFixed(1)}${p.tr?` · 타베로그 <b class="tb">${p.tr.toFixed(2)}</b>`:''}<br>${stat(p)}</span></span></button>`};
+const card=id=>{const p=P[id],k=rank(id);return`<button class="pl ${k?'dim':''}" data-open="${id}"><span class="ph"><img src="img/${id}.jpg" alt="" loading="lazy"></span><span class="tx"><b>${k?`<em class="tag">${k===2?'다녀옴':'안 갈 듯'}</em>`:''}${esc(p.n)}${S.fav[id]?' <span class="mine">♥</span>':''}</b><p>${esc(p.o)}</p><span class="meta">${p.e} ${km(dist(p))}${esc(p.a)}${from(p)?` · ${from(p)}`:''}<br>구글 ${p.st.toFixed(1)}${p.tr?` · 타베로그 <b class="tb">${p.tr.toFixed(2)}</b>`:''}<br>${stat(p)}</span></span></button>`};
 const wxt=c=>c>=71&&c<=77?'눈':c>=51?'비':c>=45?'안개':c>=3?'흐림':c>=1?'구름 조금':'맑음';
 
 function today(){const w=WX[day],ids=Object.keys(P),off=ids.filter(i=>P[i].h[day]==='x').length,picks=ids.filter(i=>!rank(i)&&S.fav[i]);
@@ -52,7 +54,7 @@ ${picks.length?`<h2>가고 싶은 곳</h2>${byOpen(picks).map(card).join('')}<h2
 ${G.map((g,n)=>{const a=ids.filter(i=>g[2].includes(P[i].a)),e=byOpen(a.filter(i=>P[i].k==='eat')),d=byOpen(a.filter(i=>P[i].k==='do')),ds=a.map(i=>far(P[i].ll,HUB)).sort((x,y)=>x-y),m=ds[ds.length>>1];return`<details class="gr" data-g="${n}" ${gOpen.has(n)?'open':''}><summary><span>${g[0]}<small>${g[1]}<br>${[e.length?`먹을 곳 ${e.length}`:'',d.length?`놀 곳 ${d.length}`:''].filter(Boolean).join(', ')}${n===0||n===6?'':` · 산노미야역에서 직선 ${n===4?ds[0].toFixed(1)+'~'+ds.at(-1).toFixed(1):m<10?m.toFixed(1):Math.round(m)}km`}</small></span></summary><div><button class="btn" data-gm="${n}" style="margin-bottom:14px">이 동네 지도로 보기</button>${d.length?`<h3>놀 곳</h3>${d.map(card).join('')}`:''}${e.length?`<h3>먹을 곳</h3>${e.map(card).join('')}`:''}</div></details>`}).join('')}
 ${homeCard()}`}
 
-const CH={eat:['전체','스테이크','양식','면·만두','카페·빵','술·안주'],do:['전체','구경','쇼핑','온천','실내만']};
+const CH={eat:['전체','스테이크·고기','양식','면·만두','카페·빵','술·안주'],do:['전체','구경','쇼핑','온천','실내만']};
 function list(k){let ids=Object.keys(P).filter(i=>P[i].k===k&&(fil[k]==='전체'||(fil[k]==='실내만'?P[i].in:P[i].c===fil[k])));const W=ids.filter(i=>rank(i)===2),N=ids.filter(i=>rank(i)===1);ids=ids.filter(i=>!rank(i));const all=ids.length;if(openOnly[k])ids=ids.filter(i=>P[i].h[day]!=='x');const hid=all-ids.length;
 const so=sort==='tabe'&&k==='do'?'star':sort;ids.sort((a,b)=>so==='near'&&pos?dist(P[a])-dist(P[b]):(so==='tabe'?(P[b].tr||0)-(P[a].tr||0):0)||(P[b].st-P[a].st)||(P[b].cn-P[a].cn));
 $('#'+k).innerHTML=`<h1>${k==='eat'?'뭐 먹지':'뭐 하지'}</h1>${dayBar()}<div class="chips">${CH[k].map(c=>`<button class="chip ${fil[k]===c?'on':''}" data-fil="${c}">${c}</button>`).join('')}</div>
@@ -60,7 +62,7 @@ $('#'+k).innerHTML=`<h1>${k==='eat'?'뭐 먹지':'뭐 하지'}</h1>${dayBar()}<d
 ${ids.map(card).join('')||`<div class="card">${all?'이날 여는 곳이 없어요. 다른 날을 눌러 보세요.':'남은 곳이 없어요.'}</div>`}${hid?`<p class="sub">${DAYS[day][0]}에 쉬는 ${hid}곳은 숨겼어요.</p>`:''}${N.length?`<h2>안 갈 듯</h2>${N.map(card).join('')}`:''}${W.length?`<h2>다녀온 곳</h2>${W.map(card).join('')}`:''}`}
 
 function sheet(id){sel=id;const p=P[id];
-$('#sheet').innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><img class="hero" src="img/${id}.jpg" alt="${esc(p.n)}"><div class="sh"><h2>${esc(p.n)}</h2><p class="jp" lang="ja">${esc(p.j)}</p><p class="sub">${esc(p.a)} · ${esc(p.c)}</p>
+$('#sheet').innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><img class="hero" src="img/${id}.jpg" alt="${esc(p.n)}"><div class="sh"><h2>${esc(p.n)}</h2><p class="jp" lang="ja">${esc(p.j)}</p><p class="sub">${esc(p.a)} · ${esc(p.c)}${p.mom?' · 엄마 카드에 있던 곳':''}</p>${p.ig?`<p class="sub"><a class="ig" href="https://www.instagram.com/p/${p.ig}/" target="_blank" rel="noopener">저장한 릴스 보기</a></p>`:''}
 <div class="pick"><button class="chip ${S.fav[id]?'heart':''}" data-mk="fav" aria-pressed="${!!S.fav[id]}">${S.fav[id]?'♥ 가고 싶어요':'♡ 가고 싶어요'}</button><button class="chip ${S.skip[id]?'on':''}" data-mk="skip" aria-pressed="${!!S.skip[id]}">🙈 안 갈 듯</button></div>
 <div class="card"><h3>별점과 후기</h3><div class="rt"><span><b>구글 ${p.st.toFixed(1)}</b><small>${p.cn.toLocaleString()}개</small></span><a class="go" href="${gm(p)}" target="_blank" rel="noopener">후기 보기</a></div>${p.tb?`<div class="rt"><span><b>타베로그 <i class="tb">${p.tr.toFixed(2)}</i></b><small>일본 사람들 후기 ${p.tn.toLocaleString()}개</small></span><a class="go" href="${tbl(p)}" target="_blank" rel="noopener">후기 보기</a></div><p class="sub" style="margin-top:8px">타베로그는 점수가 짜요. 3.5만 넘어도 잘하는 집이에요.</p>`:''}</div>
 <div class="card"><h3>다녀온 사람들 말로는</h3><p>${esc(p.g)}</p><p style="margin-top:8px"><b>알고 가기</b> ${esc(p.w)}</p>${p.m?`<p style="margin-top:8px"><b>시킬 것</b> ${esc(p.m)}</p>`:''}</div>
@@ -71,7 +73,7 @@ const s=$('#sheet');if(!s.open)s.showModal();s.scrollTop=s._k?s.scrollTop:0}
 function mark(k){const on=!S[k][sel];if(on){S[k][sel]=1;if(k==='skip'){delete S.fav[sel];delete S.went[sel]}else delete S.skip[sel]}else delete S[k][sel];const ok=save();keep();$(`#sheet [data-mk="${k}"]`).focus({preventScroll:true});if(ok)toast(!on?'되돌렸어요':k==='skip'?'흐리게 하고 목록 아래로 내렸어요':k==='went'?'다녀온 곳으로 옮겼어요':'「동네」 탭 맨 위에 모아 뒀어요')}
 
 const SAY=[['예약했어요','予約しています','요야쿠 시테 이마스'],['네 명이에요','四人です','요닌데스'],['얼마나 기다려요?','どのくらい待ちますか','도노쿠라이 마치마스카'],['추천이 뭐예요?','おすすめは何ですか','오스스메와 난데스카'],['이거 주세요','これをください','코레오 쿠다사이'],['한국어 메뉴 있어요?','韓国語のメニューはありますか','캉코쿠고노 메뉴와 아리마스카'],['카드 돼요?','カードは使えますか','카도와 츠카에마스카'],['계산해 주세요','お会計お願いします','오카이케 오네가이시마스'],['포장해 주세요','持ち帰りでお願いします','모치카에리데 오네가이시마스'],['오늘 몇 시까지 해요?','今日は何時までですか','쿄와 난지마데데스카'],['짐 맡길 수 있어요?','荷物を預けられますか','니모츠오 아즈케라레마스카'],['새해 복 많이 받으세요','あけましておめでとうございます','아케마시테 오메데토 고자이마스']];
-const CK=['여권','Visit Japan Web 등록','현금 엔화 (윤윤, 모토마치 케이크는 현금만)','교통카드 (ICOCA 또는 아이폰 지갑)','eSIM 또는 로밍','저녁 스테이크집 예약','우산과 바람막이 (첫날 비)','두꺼운 옷과 장갑 (마야산)','돼지코와 보조배터리'];
+const CK=['여권','Visit Japan Web 등록','현금 엔화 (윤윤, 모토마치 케이크, 다이이치 아사히, 그릴 잇페이는 현금만)','교통카드 (ICOCA 또는 아이폰 지갑)','eSIM 또는 로밍','저녁 스테이크집 예약','우산과 바람막이 (첫날 비)','두꺼운 옷과 장갑 (마야산)','돼지코와 보조배터리'];
 function more(){const shut=Object.keys(P).filter(i=>P[i].h.includes('x'));
 $('#more').innerHTML=`<h1>더보기</h1>
 <h2>비행기</h2><div class="card">${FLY.filter(Boolean).map(f=>`<div class="fr"><small>${f[0]}</small><span>${f[1]} <b>${f[2]}</b></span><i>→</i><span>${f[3]} <b>${f[4]}</b></span></div>`).join('')}</div>
@@ -80,9 +82,9 @@ $('#more').innerHTML=`<h1>더보기</h1>
 <details><summary>공항에서 시내, 시내에서 이동</summary><div><p><b>고베공항 → 산노미야</b><br>국제선은 2터미널이에요. 공항역까지 걷거나 무료 순환버스를 타고, 포트라이너로 약 18분, 340엔. 2터미널에서 산노미야로 바로 가는 버스도 있어요.</p><p style="margin-top:10px"><b>시내</b><br>산노미야, 모토마치, 난킨마치, 항구는 걸어서 이어져요. 시티루프 버스는 1월 3일까지 하버랜드에 안 서요. 하버랜드는 JR 고베역에서 걸어가세요.</p></div></details>
 <details><summary>가게에서 쓸 말</summary><div>${SAY.map((s,i)=>`<div class="say"><div><span class="sub">${s[0]}</span><div class="jp" lang="ja">${s[1]}</div><span class="sub">${s[2]}</span></div><button class="go" data-say="${i}">듣기</button></div>`).join('')}</div></details>
 <details><summary>준비물</summary><div>${CK.map((c,i)=>`<label class="ck"><input type="checkbox" data-ck="${i}" ${S.ck[i]?'checked':''}>${c}</label>`).join('')}</div></details>
-<details><summary>새해에 쉬는 곳</summary><div>${shut.map(i=>`<div class="ck"><span style="flex:1">${esc(P[i].n)}</span><span class="x">${P[i].h.map((h,d)=>h==='x'?DAYS[d][0]:'').filter(Boolean).join(', ')}</span></div>`).join('')}<p style="margin-top:12px"><b>3일 내내 쉬어요</b><br>프로인드리브, 히로시게 규동, 아카만 교자, 효고현립미술관</p></div></details>
+<details><summary>새해에 쉬는 곳</summary><div>${shut.map(i=>`<div class="ck"><span style="flex:1">${esc(P[i].n)}</span><span class="x">${P[i].h.map((h,d)=>h==='x'?DAYS[d][0]:'').filter(Boolean).join(', ')}</span></div>`).join('')}<p style="margin-top:12px"><b>3일 내내 쉬어요</b><br>엄마 카드: 프로인드리브, 그릴 잇페이 산노미야점, 고베시립박물관, 고베해양박물관</p><p style="margin-top:8px">저장한 릴스: hibi, 카페 앤섬, 그릴 주지야, 고항야, 바 딜런, 서서 마시는 반, 카와안, 더 북 엔드, 에디션 시</p><p style="margin-top:8px">그 밖에: 그릴 스에마츠, 요쇼쿠노 아사히, 모토마치 산토스, 토어로드 델리카테센, 히로시게 규동, 아카만 교자, 효고현립미술관</p></div></details>
 <details><summary>폰에 앱으로 깔기</summary><div><p>아이폰은 사파리에서 공유 버튼, 「홈 화면에 추가」. 안드로이드는 크롬 메뉴에서 「홈 화면에 추가」.</p><p class="sub" style="margin-top:8px">사파리와 홈 화면 앱은 저장이 따로라서, 깔고 나서 쓰기 시작하세요. 글과 사진은 인터넷이 끊겨도 보여요.</p></div></details>
-<p class="sub">구글과 타베로그 별점, 시간, 후기 요약은 2026년 12월 29일 기준이에요. 사진은 구글 지도 이용자 사진이에요.</p>`}
+<p class="sub">구글과 타베로그 별점, 시간, 후기 요약은 2026년 12월 30일 기준이에요. 사진은 구글 지도 이용자 사진이에요.</p>`}
 
 // ── 지도. 핀은 이모지, 겹치면 하나로 묶고 +숫자, 이름은 자리가 있을 때만 붙인다
 let M,LG,MEP,foc=null,msel=null,mids=[],deckIds=[];
@@ -112,7 +114,7 @@ mids=picked();mbar();
 if(stay===true){deck(deckIds);paint();return}
 const fc=foc;foc=null;msel=fc;deck(fc?[fc]:[]);if(fc)mfold(false);setTimeout(()=>{M.invalidateSize();if(fc)M.setView(P[fc].ll,17,{animate:false});else fit();paint();cnt()},60)}
 // 고르기: 불 켜진 것만 지도에 보인다. null = 전부, 빈 Set = 그 줄 끔
-const EC=[['스테이크','🥩'],['양식','🍛'],['면·만두','🍜'],['카페·빵','☕'],['술·안주','🍶']],DC=[['구경','📸'],['쇼핑','🛍️'],['온천','♨️']],GN=['산노미야','모토마치','항구','기타노','산 위','아리마','멀리'];
+const EC=[['스테이크·고기','🥩'],['양식','🍛'],['면·만두','🍜'],['카페·빵','☕'],['술·안주','🍶']],DC=[['구경','📸'],['쇼핑','🛍️'],['온천','♨️']],GN=['산노미야','모토마치','항구','기타노','산 위','아리마','멀리'];
 const MF={eat:null,do:null,g:null,fav:false,op:false};let mopen=true;
 const ALL={eat:EC.map(x=>x[0]),do:DC.map(x=>x[0]),g:GN.map((_,j)=>String(j))};
 const lit=(k,v)=>!!MF[k]&&MF[k].has(v);
