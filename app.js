@@ -74,7 +74,7 @@ function shopSheet(id){const p=Q[id];$('#sheet').innerHTML=`<button class="close
 <div class="card"><div class="rt" style="border:0;padding:0"><span><b>구글 ${p.st.toFixed(1)}</b><small>${p.cn.toLocaleString()}개</small></span><a class="go" href="${gm(p)}" target="_blank" rel="noopener">후기 보기</a></div></div></div>
 <div class="act two2"><button class="btn" data-om>지도</button><a class="btn pri" href="${gd(p)}" target="_blank" rel="noopener">길찾기</a></div>`;const s=$('#sheet');if(!s.open)s.showModal();s.scrollTop=0}
 // 상품 사진 크게. 직원에게 보여 주는 용도
-function big(k){const b=BUY.flatMap(g=>g[1]).find(x=>x[0]===k);$('#sheet').innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><img class="bigp" src="img/${k}.jpg" alt="${b[1]}"><div class="sh"><h2 lang="ja">${b[2]}</h2><p style="margin-top:8px"><b>${b[1]}</b></p><p>${b[5]}</p></div>`;const s=$('#sheet');if(!s.open)s.showModal();s.scrollTop=0}
+function big(k){const b=[...BUY,...CVS].flatMap(g=>g[1]).find(x=>x[0]===k);$('#sheet').innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><img class="bigp" src="img/${k}.jpg" alt="${b[1]}"><div class="sh"><h2 lang="ja">${b[2]}</h2><p style="margin-top:8px"><b>${b[1]}</b></p><p>${b[5]}</p></div>`;const s=$('#sheet');if(!s.open)s.showModal();s.scrollTop=0}
 function sheet(id){sel=id;if(Q[id])return shopSheet(id);const p=P[id];
 $('#sheet').innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><img class="hero" src="img/${id}.jpg" alt="${esc(p.n)}"><div class="sh"><h2>${esc(p.n)}</h2><p class="jp" lang="ja">${esc(p.j)}</p><p class="sub">${esc(p.a)} · ${esc(p.c)}${p.mom?' · 엄마 카드에 있던 곳':''}${p.pc?` · <a href="${p.pc[1]}" target="_blank" rel="noopener">사진: ${esc(p.pc[0])}</a>`:''}</p>
 <div class="pick"><button class="chip ${S.fav[id]?'heart':''}" data-mk="fav" aria-pressed="${!!S.fav[id]}">${S.fav[id]?'♥ 가고 싶어요':'♡ 가고 싶어요'}</button><button class="chip ${S.skip[id]?'on':''}" data-mk="skip" aria-pressed="${!!S.skip[id]}">🙈 안 갈 듯</button></div>
@@ -133,11 +133,32 @@ const BUY=[['드럭스토어에서',[
 ['b_kit','말차 킷캣','キットカット 濃い抹茶',12,'278엔쯤','나눠 주기 좋아요. 드럭스토어에도 있어요.'],
 ['b_swp','군고구마 스프레드','ぬって焼いたらまるで焼き芋スプレッド',9,'400~430엔','식빵에 발라 구워요. 돈키호테에서만 팔아요.',1],
 ['b_fur','마늘참깨 후리카케','ごまにんにく',8,'','밥에 뿌려 먹어요. 돈키호테 상품이에요.']]]];
+// 12-31에 확인: 값은 로손·세븐일레븐·패밀리마트 공식 상품 페이지(고구마맛탕만 12월 구매 후기). 추천 수는 2026년 하반기 편의점 릴스 141개 계정 기준
+const CVS=[['로손에서',[
+['c_mpy','모찌뿌요','もちぷよ',24,'127엔','떡과 빵 사이처럼 쫀득하고 안에 우유 크림이 들었어요. 로손에서만 팔아요.'],
+['c_mrl','모찌롤','もち食感ロール',22,'354엔, 3개짜리 211엔','쫀득한 빵에 크림을 만 롤케이크예요. 저녁이면 다 팔리는 곳도 있대요.'],
+['c_krg','가라아게군','からあげクン',19,'288엔','한입 크기 닭튀김이에요. 계산대 옆에 있어요. 매운 레드도 많이 권해요.'],
+['c_god','고디바 디저트','Uchi Café×ゴディバ',19,'387~599엔','사진은 초코 롤케이크(430엔)예요. 연말 한정이라 다 팔렸을 수 있어요.'],
+['c_prl','프리미엄 롤케이크','プレミアムロールケーキ',13,'214엔','가운데가 전부 생크림이라 숟가락으로 떠먹어요.'],
+['c_drm','도라모찌','どらもっち',10,'214엔','쫀득한 도라야키에 팥과 크림이 들었어요.']]],
+['세븐일레븐에서',[
+['c_egg','계란샌드','たまごサンド',19,'300엔','부드러운 달걀 샐러드가 꽉 차 있어요.'],
+['c_dai','고구마맛탕','カリッと大学いも',16,'235엔쯤','냉동식품 칸에 있어요. 녹이지 말고 언 채로 먹어요. 겉이 바삭해요.'],
+['c_smt','스무디','セブンカフェ スムージー',14,'321~431엔','냉동고에서 컵을 골라 계산하고 기계에 넣으면 70초 만에 갈아 줘요. 기계가 없는 매장도 있어요.'],
+['c_nnc','나나치키','ななチキ',14,'251엔','뼈 없는 닭튀김이에요. 계산대 옆에 있어요.'],
+['c_mnt','몽고탄멘 컵라면','蒙古タンメン中本 辛旨味噌',11,'259엔','매운 된장 라면이에요. 돼지고기가 들어 있어 한국에 못 가져와요.']]],
+['패밀리마트에서',[
+['c_fmc','파미치키','ファミチキ',24,'259엔','육즙 많은 순살 치킨이에요. 계산대 옆에 있어요.'],
+['c_sfl','수플레 푸딩','スフレ・プリン',20,'360엔','위는 폭신한 수플레, 아래는 푸딩이에요.'],
+['c_mel','멜론빵','ファミマ・ザ・メロンパン',16,'140엔','겉은 바삭한 쿠키, 속은 폭신한 빵이에요.']]],
+['어느 편의점이나',[
+['c_oden','오뎅','おでん',18,'하나에 120~210엔','무, 달걀, 소 힘줄을 많이 권해요. 값은 세븐일레븐 기준이고, 안 파는 매장도 있어요.']]]];
 const buyRow=b=>`<label class="ck buy"><input type="checkbox" data-ck="${b[0]}" ${S.ck[b[0]]?'checked':''}><button type="button" data-big="${b[0]}" aria-label="${b[1]} 사진 크게 보기"><img src="img/${b[0]}.jpg" alt="" loading="lazy"></button><span><b>${b[1]}</b><i lang="ja">${b[2]}</i><small>${b[5]}</small><small class="bm">추천 ${b[3]}${b[4]?` · ${b[4]}`:''}${b[6]?' · <em>부치는 짐</em>':''}</small></span></label>`;
 const hrs=h=>h==='x'?'<span class="x">휴무</span>':h.replace('-','~<br>');
 const walk=p=>Math.max(1,Math.round(far(STAY.ll,p.ll)*1000*1.3/70));
 const shRow=i=>{const p=Q[i];return`<div class="sr"><button class="sb" data-open="${i}"><img src="img/${i}.jpg" alt="" loading="lazy"><span><b>${p.n}</b><small>숙소에서 걸어서 ${walk(p)}분쯤</small></span></button><div>${p.h.map((h,d)=>`<span><small>${DAYS[d][0]}</small>${h==='24'?'24시간':hrs(h)}</span>`).join('')}</div></div>`};
-const shop=()=>`<h2>쇼핑</h2>
+const shop=()=>`<h2>쇼핑과 편의점</h2>
+<details><summary>편의점에서 먹을 것</summary><div><p class="sub">「추천」 뒤 숫자는 2026년 하반기 편의점 릴스에서 추천한 계정 수예요. 141곳을 셌어요. 계란샌드, 멜론빵, 오뎅은 다른 편의점 것까지 센 숫자예요.</p>${CVS.map(g=>`<h3 class="bh">${g[0]}</h3>${g[1].map(buyRow).join('')}`).join('')}<p class="sub" style="margin-top:12px">다 일본에서 먹고 오세요. 치킨은 진열장을 가리키며 「<span lang="ja">これ、ひとつください</span>」(고레, 히토츠 쿠다사이)라고 하면 돼요.</p></div></details>
 <details><summary>살 것</summary><div><p class="sub">「추천」 뒤 숫자는 2026년 하반기 돈키호테 릴스에서 추천한 계정 수예요. 144곳을 셌어요. 값은 릴스와 마츠모토키요시 온라인 기준이라 매장마다 달라요. 사진을 누르면 크게 보여요.</p>${BUY.map(g=>`<h3 class="bh">${g[0]}</h3>${g[1].map(buyRow).join('')}`).join('')}<p class="sub" style="margin-top:12px">화장품과 약은 돈키호테에도 있어요. 두 곳 값을 비교해 보고 싼 데서 사세요.</p></div></details>
 <details><summary>못 들고 오는 것</summary><div class="no"><p><b>곤약젤리</b><br>컵에 든 것도, 짜 먹는 것도 안 돼요. 추천한 계정이 11곳이나 되지만 일본에서 먹고 오세요.</p>
 <p><b>이브(<span lang="ja">イブ</span>) 진통제</b><br>한국에서 막는 성분이 들어 있어요. 로키소닌S 프리미엄, 버퍼린 프리미엄, 세데스도 같은 성분이라 안 돼요.</p>
