@@ -43,7 +43,7 @@ const km=x=>x==null?'':x<1?`${Math.round(x*100)*10}m · `:`${x.toFixed(1)}km · 
 let tt;const TO=$('#toast'),toast=s=>{const t=TO;($('#sheet').open?$('#sheet'):document.body).append(t);t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
 const locate=()=>new Promise(r=>{if(!navigator.geolocation)return r(false);navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];r(true)},()=>r(false),{enableHighAccuracy:true,timeout:9000,maximumAge:60000})});
 const dayBar=()=>`<div class="days">${DAYS.map((d,i)=>`<button data-day="${i}" class="${i===day?'on':''}" aria-pressed="${i===day}">${d[0]}<small>${d[1]}요일</small></button>`).join('')}</div>`;
-const card=id=>{const p=P[id],k=rank(id);return`<button class="pl ${k?'dim':''}" data-open="${id}"><span class="ph"><img src="img/${id}.jpg" alt="" loading="lazy"></span><span class="tx"><b>${k?`<em class="tag">${k===2?'다녀옴':'안 갈 듯'}</em>`:''}${esc(p.n)}${S.fav[id]?' <span class="mine">♥</span>':''}</b><p>${esc(p.o)}</p>${p.rm&&p.rl.some(x=>x.m&&!x.m.startsWith('콕'))?`<span class="rm">릴스 추천: ${esc(p.rm)}</span>`:''}<span class="meta">${p.e} ${km(dist(p))}${esc(p.a)}${from(p)?` · ${from(p)}`:''}${p.ln?`<br>거리 ${esc(p.lt.split(',')[0])}`:''}<br>${p.rn?esc(p.rn)+' ':''}구글 ${p.st.toFixed(1)}${p.tr?` · 타베로그 <b class="tb">${p.tr.toFixed(2)}</b>`:''}<br>${stat(p)}</span></span></button>`};
+const card=id=>{const p=P[id]||Q[id],k=rank(id);return`<button class="pl ${k?'dim':''}" data-open="${id}"><span class="ph"><img src="img/${id}.jpg" alt="" loading="lazy"></span><span class="tx"><b>${k?`<em class="tag">${k===2?'다녀옴':'안 갈 듯'}</em>`:''}${esc(p.n)}${S.fav[id]?' <span class="mine">♥</span>':''}</b><p>${esc(p.o)}</p>${p.rm&&p.rl.some(x=>x.m&&!x.m.startsWith('콕'))?`<span class="rm">릴스 추천: ${esc(p.rm)}</span>`:''}<span class="meta">${p.e} ${km(dist(p))}${esc(p.a)}${from(p)?` · ${from(p)}`:''}${p.ln?`<br>거리 ${esc(p.lt.split(',')[0])}`:''}<br>${p.rn?esc(p.rn)+' ':''}구글 ${p.st.toFixed(1)}${p.tr?` · 타베로그 <b class="tb">${p.tr.toFixed(2)}</b>`:''}<br>${stat(p)}</span></span></button>`};
 const wxt=c=>c>=71&&c<=77?'눈':c>=51?'비':c>=45?'안개':c>=3?'흐림':c>=1?'구름 조금':'맑음';
 
 function today(){const w=WX[day],ids=Object.keys(P),off=ids.filter(i=>P[i].h[day]==='x').length,picks=ids.filter(i=>!rank(i)&&S.fav[i]);
@@ -69,7 +69,13 @@ const reel=p=>p.rl?`<div class="card rl"><h3>저장한 릴스에서는</h3>${p.r
 // 예약: t=타베로그 한국어 예약창, c=가게 한국어 예약창, p=전화, n=예약 안 받음
 const rsv=p=>{const r=p.r;if(!r)return'';const x=(u,b)=>`<a class="go" style="margin-top:10px" href="${u}" target="_blank" rel="noopener">${b}</a>`;
 return`<div class="card"><h3>예약하는 법</h3>${r.k==='t'?'<p>타베로그 한국어 예약창에서 날짜, 인원, 시간을 고르세요. 이메일과 카드가 필요해요. 한 사람에 440엔씩 예약비가 붙고, 취소해도 안 돌려줘요.</p>':''}<p${r.k==='t'?' style="margin-top:8px"':''}>${esc(r.s)}</p>${r.k==='p'?`<p style="margin-top:8px">구글 지도를 열면 전화 버튼이 있어요. 일본어가 부담되면 숙소 프런트에 대신 걸어 달라고 부탁해 보세요. 부탁하는 말은 「더보기」의 「가게에서 쓸 말」에 있어요.</p>${x(gm(p),'구글 지도에서 전화하기')}`:r.u?x(r.u,'한국어로 예약하기'):''}</div>`};
-function sheet(id){sel=id;const p=P[id];
+function shopSheet(id){const p=Q[id];$('#sheet').innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><img class="hero" src="img/${id}.jpg" alt="${esc(p.n)}"><div class="sh"><h2>${esc(p.n)}</h2><p class="jp" lang="ja">${esc(p.j)}</p><p class="sub" style="margin-bottom:14px">${p.c} · 숙소에서 걸어서 ${walk(p)}분쯤</p>
+<div class="card"><p>${esc(p.o)}.</p></div><div class="card"><h3>여는 시간</h3><dl class="kv">${p.h.map((h,i)=>`<dt>${DAYS[i][0]} ${DAYS[i][1]}</dt><dd class="${h==='x'?'x':''}">${hh(h)}</dd>`).join('')}</dl><p class="sub" style="margin-top:8px">매장이나 건물 공식 페이지에서 확인했어요</p></div>
+<div class="card"><div class="rt" style="border:0;padding:0"><span><b>구글 ${p.st.toFixed(1)}</b><small>${p.cn.toLocaleString()}개</small></span><a class="go" href="${gm(p)}" target="_blank" rel="noopener">후기 보기</a></div></div></div>
+<div class="act two2"><button class="btn" data-om>지도</button><a class="btn pri" href="${gd(p)}" target="_blank" rel="noopener">길찾기</a></div>`;const s=$('#sheet');if(!s.open)s.showModal();s.scrollTop=0}
+// 상품 사진 크게. 직원에게 보여 주는 용도
+function big(k){const b=BUY.flatMap(g=>g[1]).find(x=>x[0]===k);$('#sheet').innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><img class="bigp" src="img/${k}.jpg" alt="${b[1]}"><div class="sh"><h2 lang="ja">${b[2]}</h2><p style="margin-top:8px"><b>${b[1]}</b></p><p>${b[5]}</p></div>`;const s=$('#sheet');if(!s.open)s.showModal();s.scrollTop=0}
+function sheet(id){sel=id;if(Q[id])return shopSheet(id);const p=P[id];
 $('#sheet').innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><img class="hero" src="img/${id}.jpg" alt="${esc(p.n)}"><div class="sh"><h2>${esc(p.n)}</h2><p class="jp" lang="ja">${esc(p.j)}</p><p class="sub">${esc(p.a)} · ${esc(p.c)}${p.mom?' · 엄마 카드에 있던 곳':''}${p.pc?` · <a href="${p.pc[1]}" target="_blank" rel="noopener">사진: ${esc(p.pc[0])}</a>`:''}</p>
 <div class="pick"><button class="chip ${S.fav[id]?'heart':''}" data-mk="fav" aria-pressed="${!!S.fav[id]}">${S.fav[id]?'♥ 가고 싶어요':'♡ 가고 싶어요'}</button><button class="chip ${S.skip[id]?'on':''}" data-mk="skip" aria-pressed="${!!S.skip[id]}">🙈 안 갈 듯</button></div>
 ${road(p)}${reel(p)}<div class="card"><h3>별점과 후기</h3><div class="rt"><span><b>구글 ${p.st.toFixed(1)}</b><small>${p.rn?esc(p.rn)+' 후기 ':''}${p.cn.toLocaleString()}개</small></span><a class="go" href="${gm(p)}" target="_blank" rel="noopener">후기 보기</a></div>${p.tb?`<div class="rt"><span><b>타베로그 <i class="tb">${p.tr.toFixed(2)}</i></b><small>일본 사람들 후기 ${p.tn.toLocaleString()}개</small></span><a class="go" href="${tbl(p)}" target="_blank" rel="noopener">후기 보기</a></div><p class="sub" style="margin-top:8px">타베로그는 점수가 짜요. 3.5만 넘어도 잘하는 집이에요.</p>`:''}${p.rn?`<p class="sub" style="margin-top:8px">구글엔 거리 별점이 없어서 거리에 있는 ${esc(p.rn)} 별점을 적었어요.</p>`:''}</div>
@@ -105,25 +111,17 @@ const taxi=()=>`<details><summary>택시 타는 법</summary><div class="way"><p
 <p style="margin-top:14px"><b>넷이 탈 때</b><br>어른 4명까지 한 대에 타요. 캐리어가 많으면 못 탈 수도 있어요.</p>
 <p style="margin:14px 0 8px"><b>택시에서 쓸 말</b></p>${TX.map((s,i)=>sayRow(s,SAY.length+i)).join('')}</div></details>`;
 // 12-31에 확인: 드럭스토어 새해 시간은 각 체인 공식 매장 페이지. 추천 수는 2026년 하반기 돈키호테 릴스 144개 계정 중 몇 곳이 추천했나(베낀 목록은 하나로)
-// [이름, 구글 장소 id, 좌표, [1일, 2일, 3일]]
-const SH=[['마츠모토키요시 산노미야역앞','ChIJB8_fXxyPAGARz-undpKyv8s',[34.694154,135.193281],['x','10:00-22:00','10:00-22:00'],'マツモトキヨシ 三宮駅前店'],
-['다이코쿠드럭 한큐산노미야역앞','ChIJzzppuySPAGAR9sTEEQpAIm8',[34.6935659,135.1927049],['11:05-22:50','11:05-22:50','10:05-22:50'],'ダイコクドラッグ 阪急三宮駅前店'],
-['코쿠민 JR산노미야역 동쪽출구','ChIJ7_6lbuWOAGARODRwtNRNp8U',[34.6952064,135.1953743],['8:00-21:00','7:00-22:00','7:00-22:00'],'コクミン JR三宮駅東口店'],
-['코코카라파인 산노미야 서쪽출구','ChIJbciCpuSOAGAR75usQ42k3oM',[34.6927866,135.1919422],['x','10:00-22:00','10:00-22:00'],'ココカラファイン 三宮西口店'],
-['다이코쿠드럭 이쿠타로드','ChIJAQB8YeOOAGARptaQyq0DsVM',[34.6932307,135.191388],['11:05-21:50','11:05-21:50','11:05-21:50'],'ダイコクドラッグ 三宮生田ロード店'],
-['마츠모토키요시 산플라자','ChIJ7_WareSPAGARg0pTiic66Ck',[34.692006,135.1930933],['x','9:30-21:30','9:30-21:30'],'マツモトキヨシ 三宮さんプラザ店'],
-['스기약국 산노미야 센터가이','ChIJITPcvsOPAGARqPMYXeL04fw',[34.6919235,135.1941465],['10:00-23:00','11:00-22:00','10:00-23:00'],'スギ薬局 三宮センター街店']];
 // [칸, 이름, 일본어, 추천 수, 값, 한 줄, 부치는 짐]
 const BUY=[['드럭스토어에서',[
 ['b_uru','우루리스 헤어오일','ウルリス ヘアオイル',23,'1,400엔쯤','릴스에서 가장 많이 추천했어요. 향이 여러 가지예요.',1],
-['b_can','캔메이크 화장품','キャンメイク',19,'파우더 1,034엔','마시멜로 파우더와 블러셔를 많이 골라요.'],
-['b_cez','세잔느 하이라이터','セザンヌ ハイライト',17,'693~748엔','펄 없는 「톤필터」가 인기예요.'],
+['b_can','캔메이크 파우더, 블러셔','キャンメイク',19,'파우더 1,034엔','사진은 마시멜로 파우더예요. 블러셔도 많이 골라요.'],
+['b_cez','세잔느 톤필터 하이라이터','セザンヌ トーンフィルターハイライト',17,'693엔쯤','펄 없이 얼굴이 밝아 보여요. 브러시가 들어 있어요.'],
 ['b_dov','도브 바디스크럽','ダヴ クリーミースクラブ',16,'1,500~1,740엔','생크림 같은 질감이고 향이 좋대요.',1],
 ['b_clu','클럽 쌩얼 파우더','クラブ すっぴんパウダー',15,'1,780~2,180엔','바른 채로 자도 돼요. 지성은 초록, 건성은 핑크를 권해요.'],
-['b_eye','로토 안약','ロート 目薬',14,'','렌즈를 끼면 「コンタクト」라고 적힌 걸 고르세요.'],
+['b_eye','로토 안약','ロート リセ コンタクト',14,'','사진은 렌즈 낀 채로 넣는 종류예요. 안약 종류가 많으니 상자를 확인하세요.'],
 ['b_fin','피노 헤어마스크','フィーノ ヘアマスク',12,'1,020엔쯤','돈키호테에서 2026년 상반기 일본 손님이 가장 많이 산 물건이에요.',1],
-['b_meg','메구리즘 온열안대','めぐりズム ホットアイマスク',12,'12장 1,482엔','뜯으면 따뜻해져요. 비행기에서 쓰기 좋아요.'],
-['b_ric','모공나데시코 쌀팩','毛穴撫子 お米のマスク',11,'시트 715엔, 크림 1,375엔','같은 기간 외국인이 면세로 가장 많이 산 물건이에요. 크림은 170g이라 부치는 짐에 넣어요.'],
+['b_meg','메구리즘 온열안대','めぐりズム 蒸気めぐるアイマスク',12,'12장 1,482엔','뜯으면 따뜻해져요. 비행기에서 쓰기 좋아요.'],
+['b_ric','모공나데시코 쌀팩','毛穴撫子 お米のマスク、お米のパック',11,'시트 715엔, 씻어내는 팩 1,375엔','같은 기간 외국인이 면세로 가장 많이 산 물건이에요. 사진 오른쪽 씻어내는 팩은 부치는 짐에 넣어요.'],
 ['b_smt','시미토리 얼룩 제거제','シミとりレスキュー',11,'528엔쯤','옷에 음식을 흘렸을 때 바로 지워요.'],
 ['b_toi','변기 탈취제 한 방울','1滴消臭元',11,'300엔쯤','볼일 보기 전에 한 방울 떨어뜨려요.'],
 ['b_leg','휴족시간','休足時間',8,'','많이 걸은 날 다리에 붙여요.'],
@@ -133,13 +131,14 @@ const BUY=[['드럭스토어에서',[
 ['b_alf','알포트','アルフォート',14,'170엔쯤','초콜릿 비스킷. 드럭스토어에도 있어요.'],
 ['b_ray','모모야 라유','桃屋 辛そうで辛くない少し辛いラー油',13,'','바삭한 마늘이 든 고추기름. 밥에 올려 먹어요.',1],
 ['b_kit','말차 킷캣','キットカット 濃い抹茶',12,'278엔쯤','나눠 주기 좋아요. 드럭스토어에도 있어요.'],
-['b_swp','군고구마 스프레드','焼き芋スプレッド',9,'400~430엔','식빵에 발라 구워요. 돈키호테에서만 팔아요.',1],
-['b_fur','마늘참깨 후리카케','にんにくごま ふりかけ',8,'','밥에 뿌려 먹어요.']]]];
-const buyRow=b=>`<label class="ck buy"><input type="checkbox" data-ck="${b[0]}" ${S.ck[b[0]]?'checked':''}><span><b>${b[1]}</b><i lang="ja">${b[2]}</i><small>${b[5]}</small><small class="bm">추천 ${b[3]}${b[4]?` · ${b[4]}`:''}${b[6]?' · <em>부치는 짐</em>':''}</small></span></label>`;
+['b_swp','군고구마 스프레드','ぬって焼いたらまるで焼き芋スプレッド',9,'400~430엔','식빵에 발라 구워요. 돈키호테에서만 팔아요.',1],
+['b_fur','마늘참깨 후리카케','ごまにんにく',8,'','밥에 뿌려 먹어요. 돈키호테 상품이에요.']]]];
+const buyRow=b=>`<label class="ck buy"><input type="checkbox" data-ck="${b[0]}" ${S.ck[b[0]]?'checked':''}><button type="button" data-big="${b[0]}" aria-label="${b[1]} 사진 크게 보기"><img src="img/${b[0]}.jpg" alt="" loading="lazy"></button><span><b>${b[1]}</b><i lang="ja">${b[2]}</i><small>${b[5]}</small><small class="bm">추천 ${b[3]}${b[4]?` · ${b[4]}`:''}${b[6]?' · <em>부치는 짐</em>':''}</small></span></label>`;
 const hrs=h=>h==='x'?'<span class="x">휴무</span>':h.replace('-','~<br>');
-const shRow=s=>{const m=Math.max(1,Math.round(far(STAY.ll,s[2])*1000*1.3/70));return`<div class="sr"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s[4])}&query_place_id=${s[1]}" target="_blank" rel="noopener">${s[0]}</a><small>숙소에서 걸어서 ${m}분쯤</small><div>${s[3].map((h,d)=>`<span><small>${DAYS[d][0]}</small>${hrs(h)}</span>`).join('')}</div></div>`};
+const walk=p=>Math.max(1,Math.round(far(STAY.ll,p.ll)*1000*1.3/70));
+const shRow=i=>{const p=Q[i];return`<div class="sr"><button class="sb" data-open="${i}"><img src="img/${i}.jpg" alt="" loading="lazy"><span><b>${p.n}</b><small>숙소에서 걸어서 ${walk(p)}분쯤</small></span></button><div>${p.h.map((h,d)=>`<span><small>${DAYS[d][0]}</small>${h==='24'?'24시간':hrs(h)}</span>`).join('')}</div></div>`};
 const shop=()=>`<h2>쇼핑</h2>
-<details><summary>살 것</summary><div><p class="sub">「추천」 뒤 숫자는 2026년 하반기 돈키호테 릴스에서 추천한 계정 수예요. 144곳을 셌어요. 값은 릴스와 마츠모토키요시 온라인 기준이라 매장마다 달라요.</p>${BUY.map(g=>`<h3 class="bh">${g[0]}</h3>${g[1].map(buyRow).join('')}`).join('')}<p class="sub" style="margin-top:12px">화장품과 약은 돈키호테에도 있어요. 두 곳 값을 비교해 보고 싼 데서 사세요.</p></div></details>
+<details><summary>살 것</summary><div><p class="sub">「추천」 뒤 숫자는 2026년 하반기 돈키호테 릴스에서 추천한 계정 수예요. 144곳을 셌어요. 값은 릴스와 마츠모토키요시 온라인 기준이라 매장마다 달라요. 사진을 누르면 크게 보여요.</p>${BUY.map(g=>`<h3 class="bh">${g[0]}</h3>${g[1].map(buyRow).join('')}`).join('')}<p class="sub" style="margin-top:12px">화장품과 약은 돈키호테에도 있어요. 두 곳 값을 비교해 보고 싼 데서 사세요.</p></div></details>
 <details><summary>못 들고 오는 것</summary><div class="no"><p><b>곤약젤리</b><br>컵에 든 것도, 짜 먹는 것도 안 돼요. 추천한 계정이 11곳이나 되지만 일본에서 먹고 오세요.</p>
 <p><b>이브(<span lang="ja">イブ</span>) 진통제</b><br>한국에서 막는 성분이 들어 있어요. 로키소닌S 프리미엄, 버퍼린 프리미엄, 세데스도 같은 성분이라 안 돼요.</p>
 <p><b>파브론(<span lang="ja">パブロン</span>), 루루(<span lang="ja">ルル</span>) 감기약</b><br>파브론은 두고 오세요. 루루는 일부만 막지만 가려내기 어려우니 안 사는 게 편해요.</p>
@@ -147,8 +146,7 @@ const shop=()=>`<h2>쇼핑</h2>
 <p><b>생과일과 달걀</b><br>딸기, 귤, 계란샌드도 다 먹고 비행기를 타세요.</p>
 <p><b>부치는 짐에만 넣는 것</b><br>100ml가 넘는 액체와 크림은 들고 타지 못해요. 헤어오일, 헤어마스크, 바디스크럽, 라유, 스프레드, 푸딩이 그래요. 살 것에 「부치는 짐」이라고 적어 뒀어요.</p>
 <p><b>양도 정해져 있어요</b><br>약은 한 사람 6병까지, 산 물건은 한 사람 800달러까지예요. 가족끼리 합쳐서 계산하지 않아요.</p></div></details>
-<details><summary>드럭스토어와 돈키호테 시간</summary><div>${SH.map(shRow).join('')}<div class="sr"><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('ドン・キホーテ 三宮店')}" target="_blank" rel="noopener">돈키호테 산노미야점</a><small>24시간이에요. 새해에 쉰다는 공지는 없었어요.</small></div>
-<p class="sub" style="margin-top:12px">1일에 마츠모토키요시와 코코카라파인은 산노미야에서 확인한 여섯 곳이 다 쉬어요. 드럭스토어 시간은 12월 31일에 공식 매장 페이지에서 봤어요.</p></div></details>
+<details><summary>드럭스토어와 돈키호테 시간</summary><div><button class="btn" data-gs style="margin-bottom:16px">지도에서 보기</button>${Object.keys(Q).map(shRow).join('')}<p class="sub" style="margin-top:12px">1일에 마츠모토키요시와 코코카라파인은 산노미야에서 확인한 여섯 곳이 다 쉬어요. 시간은 12월 31일에 공식 페이지에서 봤어요.</p></div></details>
 <details><summary>세금 돌려받기와 쿠폰</summary><div class="way"><p>지금은 가게에서 세금을 빼 주지 않아요. 다 내고 공항에서 돌려받아요. 한 가게에서 하루에 세금 빼고 5,000엔 이상 사야 해요.</p>
 <ol><li><b>계산할 때 여권 원본을 보여 줘요</b>그 여권 주인이 공항에서 확인받아야 해요.</li>
 <li><b>공항에서 짐을 부치기 전에 기계부터 찾아요</b>2터미널 1층에 있어요. 산 물건을 다 들고 가서 여권을 대요. 빨간 화면이 뜨면 옆 세관에 물건을 보여 줘요.</li>
@@ -169,8 +167,9 @@ ${taxi()}
 <details><summary>준비물</summary><div>${CK.map((c,i)=>`<label class="ck"><input type="checkbox" data-ck="${i}" ${S.ck[i]?'checked':''}>${c}</label>`).join('')}</div></details>
 <details><summary>새해에 쉬는 곳</summary><div>${shut.map(i=>`<div class="ck"><span style="flex:1">${esc(P[i].n)}</span><span class="x">${P[i].h.map((h,d)=>h==='x'?DAYS[d][0]:'').filter(Boolean).join(', ')}</span></div>`).join('')}<p style="margin-top:12px"><b>3일 내내 쉬어요</b><br>엄마 카드: 프로인드리브, 그릴 잇페이 산노미야점, 고베시립박물관, 고베해양박물관</p><p style="margin-top:8px">저장한 릴스: hibi, 카페 앤섬, 그릴 주지야, 고항야, 바 딜런, 서서 마시는 반, 카와안, 더 북 엔드(사진집 책방), 에디션 시(티셔츠와 가방 프린팅), 타카타야 쿄점(오뎅), 고에몬(술집), 키토(KIITO, 디자인 전시관), 고베시립박물관, 고베해양박물관</p><p style="margin-top:8px">그 밖에: 그릴 스에마츠, 요쇼쿠노 아사히, 모토마치 산토스, 토어로드 델리카테센, 히로시게 규동, 아카만 교자, 효고현립미술관</p></div></details>
 <details><summary>폰에 앱으로 깔기</summary><div><p>아이폰은 사파리에서 공유 버튼, 「홈 화면에 추가」. 안드로이드는 크롬 메뉴에서 「홈 화면에 추가」.</p><p class="sub" style="margin-top:8px">사파리와 홈 화면 앱은 저장이 따로라서, 깔고 나서 쓰기 시작하세요. 글과 사진은 인터넷이 끊겨도 보여요.</p></div></details>
-<p class="sub">구글과 타베로그 별점, 시간, 후기 요약은 2026년 12월 31일 기준이에요. 후기 요약은 가게마다 구글 9개쯤, 타베로그 8개쯤을 읽고 줄인 거라 전부를 대표하진 않아요. 사진은 구글 지도 이용자 사진이에요.</p>`}
+<p class="sub">구글과 타베로그 별점, 시간, 후기 요약은 2026년 12월 31일 기준이에요. 후기 요약은 가게마다 구글 9개쯤, 타베로그 8개쯤을 읽고 줄인 거라 전부를 대표하진 않아요. 가게 사진은 구글 지도 이용자 사진, 상품 사진은 제조사와 판매처 사진이에요.</p>`}
 
+const A={...P,...Q};
 // ── 지도. 핀은 이모지, 겹치면 하나로 묶고 +숫자, 이름은 자리가 있을 때만 붙인다
 let M,LG,MEP,foc=null,msel=null,mids=[],deckIds=[];
 const STN=[['산노미야역',34.6949,135.1951],['모토마치역',34.6896,135.1872],['고베역',34.6793,135.1783],['신고베역',34.7061,135.1959],['고베공항',34.6373,135.2291]];
@@ -179,64 +178,65 @@ async function base(){let old=false;const osm=()=>{if(old)return;old=true;L.tile
 try{await js('lib/maplibre-gl.js');await js('lib/leaflet-maplibre-gl.js');const st=await(await fetch('lib/style.json')).json(),g=L.maplibreGL({style:st,interactive:false,attribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap'}).addTo(M),m=g.getMaplibreMap();let up=false;m.on('load',()=>up=true);m.on('error',()=>{if(!up&&!old){osm();M.removeLayer(g)}})}catch{osm()}}
 const wide=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{c.font='700 13px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';return Math.ceil(c.measureText(t).width)+4}})();
 const short=n=>n.split(' · ')[0].replace(/ (본점|산노미야|이쿠타로드|모자이크점|산플라자점)$/,'').replace(/^아리마 온천 /,'');
-const pri=i=>i===msel?1e6:i==='_h'?1e5:(S.fav[i]?1e4:0)-(rank(i)?3e4:0)-(P[i].h[day]==='x'?1e3:0)+P[i].st*Math.log10(P[i].cn+10);
+const pri=i=>i===msel?1e6:i==='_h'?1e5:(S.fav[i]?1e4:0)-(rank(i)?3e4:0)-(A[i].h[day]==='x'?1e3:0)+A[i].st*Math.log10(A[i].cn+10);
 const homeCard=()=>`<div class="card home"><span class="nm">🏨 ${esc(STAY.n)}<small lang="ja">${STAY.j}</small><small>${STAY.t}</small></span><a class="go" href="${hotelGo()}" target="_blank" rel="noopener">숙소로</a></div>`;
 function deck(ids){deckIds=ids;$('#mc').innerHTML=ids.length?`${ids.length>1?`<p class="cnt">이 자리에 ${ids.length}곳 · 옆으로 넘기세요</p>`:''}<div class="deck">${ids.map(i=>i==='_h'?homeCard():card(i)).join('')}</div>`:''}
-function paint(){if(!M)return;LG.clearLayers();const z=M.getZoom(),ll=i=>i==='_h'?STAY.ll:P[i].ll,all=[...mids,'_h'].sort((a,b)=>pri(b)-pri(a)),lead=[];
-for(const id of all){const q=M.project(ll(id),z);let n=null,nd=id==='_h'||id===msel||pri(id)>5e3?15:38;for(const g of lead){const d=Math.hypot(g.q.x-q.x,g.q.y-q.y);if(d<nd){nd=d;n=g}}n?n.m.push(id):lead.push({id,q,m:[id]})}
+function paint(){if(!M)return;LG.clearLayers();const z=M.getZoom(),ll=i=>i==='_h'?STAY.ll:A[i].ll,all=[...mids,'_h'].sort((a,b)=>pri(b)-pri(a)),lead=[];
+for(const id of all){const q=M.project(ll(id),z);let n=null,nd=id==='_h'||id===msel||pri(id)>5e3?15:38;const sh=A[id]?.k==='shop';for(const g of lead){const d=Math.hypot(g.q.x-q.x,g.q.y-q.y);if(d<(sh===(A[g.id]?.k==='shop')?nd:Math.min(nd,20))){nd=d;n=g}}n?n.m.push(id):lead.push({id,q,m:[id]})}
 const box=lead.map(g=>[g.q.x-18,g.q.y-18,g.q.x+18,g.q.y+18,g]),hit=(b,own)=>box.some(o=>o[4]!==own&&b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
-if(z>=13.5)for(const id of mids){const p=P[id];if(!p.ln)continue;const on=id===msel,pick=()=>tap({id,m:[id]});
+if(z>=13.5)for(const id of mids){const p=A[id];if(!p.ln)continue;const on=id===msel,pick=()=>tap({id,m:[id]});
 p.ln.forEach((l,n)=>{if(n&&p.ld&&!on)return;const dash=n&&p.ld?{dashArray:'2 9'}:{};L.polyline(l,{interactive:false,color:'#fff',weight:on?11:7,opacity:on?.95:.6}).addTo(LG);L.polyline(l,{interactive:false,color:on?'#d2452f':'#1f6fb0',weight:on?6:4,opacity:on?1:.55,...dash}).addTo(LG);L.polyline(l,{weight:24,opacity:0,bubblingMouseEvents:false}).on('click',pick).addTo(LG)});
 if(on){const ends=[['시작',p.ls,p.ln[0][0]],['끝',p.le,p.ln[0].at(-1)]].map(([t,s,c])=>{const e=short(s).replace(/ \(.*\)$/,'');return{t,e,c,q:M.project(c,z),w:wide(t+' '+e)+24}}),tight=Math.abs(ends[0].q.x-ends[1].q.x)<(ends[0].w+ends[1].w)-60;
 // 이름표는 선 안쪽으로 붙여 화면 밖으로 안 나가게, 선이 짧으면 하나는 아래로
 ends.forEach((n,k)=>{const west=n.q.x<=ends[1-k].q.x,low=tight&&k,x=west?-30:30-n.w,y=low?12:-38;box.push([n.q.x+x,n.q.y+y,n.q.x+x+n.w,n.q.y+y+28,null],[n.q.x-9,n.q.y-9,n.q.x+9,n.q.y+9,null]);L.marker(n.c,{interactive:false,keyboard:false,zIndexOffset:7000,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="end" style="${west?'left':'right'}:-30px;top:${low?12:-36}px"><b>${n.t}</b> ${esc(n.e)}</div><div class="dot"></div>`})}).addTo(LG)})}}
 const v=M.getPixelBounds(),cut=b=>b[2]>v.min.x&&b[0]<v.max.x&&(b[0]<v.min.x+4||b[2]>v.max.x-4);const stn=()=>{for(const[n,a,o]of STN){const q=M.project([a,o],z),w=wide(n)/2+7;for(const dy of[0,-30,30,-52,52]){const b=[q.x-w,q.y+dy-11,q.x+w,q.y+dy+11,null];if(!hit(b)){box.push(b);L.marker([a,o],{interactive:false,keyboard:false,zIndexOffset:-2000,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="stn" style="top:${dy}px">${n}</div>`})}).addTo(LG);break}}}};
-lead.forEach((g,k)=>{if(k===1||lead.length===1&&!k)stn();const p=P[g.id],nm=p?short(p.n)+(p.h[day]==='x'?' 휴무':''):'숙소',w=wide(nm),{x,y}=g.q;
+lead.forEach((g,k)=>{if(k===1||lead.length===1&&!k)stn();const p=A[g.id],nm=p?(p.sn||short(p.n))+(p.h[day]==='x'?' 휴무':''):'숙소',w=wide(nm),{x,y}=g.q;
 const cs=[['b',[x-w/2,y+19,x+w/2,y+36]],['r',[x+20,y-9,x+20+w,y+9]],['l',[x-20-w,y-9,x-20,y+9]],['t',[x-w/2,y-36,x+w/2,y-19]]];for(const[c,b]of[...cs.filter(a=>!cut(a[1])),...cs.filter(a=>cut(a[1]))]){if(!hit(b,g)&&!(c==='t'&&g.m.length>1)){box.push([...b.slice(0,4),null]);g.lab=c;break}}
 if(!g.lab&&g.id===msel)g.lab='b';
 const cls=p?`${p.k} ${p.h[day]==='x'?'shut':''} ${rank(g.id)?'dim':''} ${S.fav[g.id]?'fav':''}`:'home',n=g.m.length;
 L.marker(ll(g.id),{title:nm+(n>1?` 외 ${n-1}곳`:''),zIndexOffset:g.id===msel?5000:2000-k*20,icon:L.divIcon({className:'',iconSize:[40,40],iconAnchor:[20,20],html:`<div class="pin ${cls} ${g.id===msel?'sel':''}"><i>${p?p.e:'🏨'}</i>${n>1?`<u>+${n-1}</u>`:''}${g.lab?`<b class="${g.lab}">${esc(nm)}</b>`:''}</div>`})}).on('click',()=>tap(g)).addTo(LG)})}
 // 많이 겹친 곳은 확대해서 풀고, 몇 곳 안 되거나 더 못 푸는 곳은 카드로 넘겨 본다
-function tap(g){const b=L.latLngBounds(g.m.map(i=>i==='_h'?STAY.ll:P[i].ll)),z=M.getZoom();if(g.m.length>4&&z<17){msel=null;deck([]);M.flyTo(b.getCenter(),Math.min(18,Math.max(z+1.5|0,M.getBoundsZoom(b,false,[60,160]))),{duration:.5});return}msel=g.id;deck(g.m);mfold(false);paint();if(P[g.id]?.ln&&g.m.length===1){fitLn(P[g.id]);return}const y=M.latLngToContainerPoint(g.id==='_h'?STAY.ll:P[g.id].ll).y,lim=M.getSize().y-240;if(y>lim)M.panBy([0,y-lim])}
+function tap(g){const b=L.latLngBounds(g.m.map(i=>i==='_h'?STAY.ll:A[i].ll)),z=M.getZoom();if(g.m.length>4&&z<17){msel=null;deck([]);M.flyTo(b.getCenter(),Math.min(18,Math.max(z+1.5|0,M.getBoundsZoom(b,false,[60,160]))),{duration:.5});return}msel=g.id;deck(g.m);mfold(false);paint();if(A[g.id]?.ln&&g.m.length===1){fitLn(A[g.id]);return}const y=M.latLngToContainerPoint(g.id==='_h'?STAY.ll:A[g.id].ll).y,lim=M.getSize().y-240;if(y>lim)M.panBy([0,y-lim])}
 // 거리는 처음부터 끝까지 한 화면에 들어오게
 const fitLn=(p,a=true)=>M.fitBounds(p.ln[0],{paddingTopLeft:[52,$('#mf').getBoundingClientRect().height+85],paddingBottomRight:[52,215],maxZoom:17,animate:a});
 function map(stay){if(!window.L){$('#lm').textContent='지도를 불러오지 못했어요';return}
 if(!M){M=L.map('lm',{zoomControl:false,zoomSnap:.25,maxZoom:19,minZoom:8}).setView([34.6895,135.19],14);base();LG=L.layerGroup().addTo(M);M.on('click',()=>{msel=null;deck([]);mfold(false);paint()});M.on('zoomend',paint);M.on('moveend',cnt)}
 mids=picked();mbar();
 if(stay===true){deck(deckIds);paint();return}
-const fc=foc;foc=null;msel=fc;deck(fc?[fc]:[]);if(fc)mfold(false);setTimeout(()=>{M.invalidateSize();if(fc&&P[fc].ln)fitLn(P[fc],false);else if(fc)M.setView(P[fc].ll,17,{animate:false});else fit();paint();cnt()},60)}
+const fc=foc;foc=null;msel=fc;deck(fc?[fc]:[]);if(fc)mfold(false);setTimeout(()=>{M.invalidateSize();if(fc&&A[fc].ln)fitLn(A[fc],false);else if(fc)M.setView(A[fc].ll,17,{animate:false});else fit();paint();cnt()},60)}
 // 고르기: 불 켜진 것만 지도에 보인다. null = 전부, 빈 Set = 그 줄 끔
 const EC=[['스테이크·고기','🥩'],['양식','🍛'],['면·만두','🍜'],['카페·빵','☕'],['술·안주','🍶']],DC=[['야경·바다','🌃'],['감각적인 가게','🪞'],['옛 건물·거리','🏛️'],['산책·명소','🌳'],['동물·눈썰매','🐑'],['쇼핑몰·선물','🛍️'],['온천','♨️']],GN=['산노미야','모토마치','항구','기타노','산 위','아리마','멀리'];
-const MF={eat:null,do:null,g:null,fav:false,op:false,in:false};let mopen=true;
-const ALL={eat:EC.map(x=>x[0]),do:DC.map(x=>x[0]),g:GN.map((_,j)=>String(j))};
+const SC=[['드럭스토어','💊'],['돈키호테','🛒']],MF={eat:null,do:null,shop:null,g:null,fav:false,op:false,in:false};let mopen=true;
+const ALL={eat:EC.map(x=>x[0]),do:DC.map(x=>x[0]),shop:SC.map(x=>x[0]),g:GN.map((_,j)=>String(j))};
 const lit=(k,v)=>!!MF[k]&&MF[k].has(v);
-const picked=()=>{const gs=MF.g&&[...MF.g].flatMap(n=>G[+n][2]);return Object.keys(P).filter(i=>{const p=P[i];return(!MF[p.k]||MF[p.k].has(p.c))&&(!gs||gs.includes(p.a))&&(!MF.fav||S.fav[i]&&!rank(i))&&(!MF.op||p.h[day]!=='x')&&(!MF.in||p.in)})};
-const mclear=()=>{MF.eat=MF.do=MF.g=null;MF.fav=MF.op=MF.in=false};
+const picked=()=>{const gs=MF.g&&[...MF.g].flatMap(n=>G[+n][2]);return Object.keys(A).filter(i=>{const p=A[i];return(!MF[p.k]||MF[p.k].has(p.c))&&(!gs||gs.includes(p.a))&&(!MF.fav||S.fav[i]&&!rank(i))&&(!MF.op||p.h[day]!=='x')&&(!MF.in||p.in)})};
+const mclear=()=>{MF.eat=MF.do=MF.shop=MF.g=null;MF.fav=MF.op=MF.in=false};
 // 전부가 켜져 있을 때 하나를 누르면 그것만 남고, 그다음부터는 더하고 뺀다. 다 켜지면 전부로 모인다. 동네는 다 끄면 전부로 돌아간다
 function flip(k,v){if(v==='*'){MF[k]=MF[k]||k==='g'?null:new Set();return}
 if(!MF[k]){MF[k]=new Set([v]);return}MF[k].has(v)?MF[k].delete(v):MF[k].add(v);if(MF[k].size===ALL[k].length||k==='g'&&!MF[k].size)MF[k]=null}
 const mfold=v=>{if(mopen!==v){mopen=v;mbar()}};
-function mbar(){const ch=(k,v,t,on)=>`<button class="mch ${on?'on':''}" data-m${k}="${v}" aria-pressed="${on}">${on?'✓ ':''}${t}</button>`,any=MF.eat||MF.do||MF.g||MF.fav||MF.op||MF.in;
+function mbar(){const ch=(k,v,t,on)=>`<button class="mch ${on?'on':''}" data-m${k}="${v}" aria-pressed="${on}">${on?'✓ ':''}${t}</button>`,any=MF.eat||MF.do||MF.shop||MF.g||MF.fav||MF.op||MF.in;
 const row=(k,a)=>ch('p',k+':*','전부',!MF[k])+a.map(x=>ch('p',k+':'+x[0],x[1],lit(k,x[0]))).join('');
-const nm={eat:'먹기',do:'놀기'},sm=k=>MF[k]?[...(k==='eat'?EC:DC)].filter(x=>MF[k].has(x[0])).map(x=>x[1]+' '+x[0]):[nm[k]+' 전부'];
-const sum=[...(MF.eat||MF.do?[...sm('eat'),...sm('do')]:['전부']),...(MF.g?[...MF.g].sort().map(n=>GN[+n]):[]),MF.op?'여는 곳만':'',MF.in?'실내만':'',MF.fav?'♥만':''].filter(Boolean).join(', ');
+const nm={eat:'먹기',do:'놀기',shop:'쇼핑'},sm=k=>MF[k]?[...({eat:EC,do:DC,shop:SC})[k]].filter(x=>MF[k].has(x[0])).map(x=>x[1]+' '+x[0]):[nm[k]+' 전부'];
+const sum=[...(MF.eat||MF.do||MF.shop?[...sm('eat'),...sm('do'),...sm('shop')]:['전부']),...(MF.g?[...MF.g].sort().map(n=>GN[+n]):[]),MF.op?'여는 곳만':'',MF.in?'실내만':'',MF.fav?'♥만':''].filter(Boolean).join(', ');
 const sx=$$('#mf .sl').map(e=>e.scrollLeft);$('#mf').innerHTML=mopen?`<div class="mr"><small>먹기</small><div>${row('eat',EC.map(x=>[x[0],x[1]+' '+x[0]]))}</div></div>
 <div class="mr"><small>놀기</small><div>${row('do',DC.map(x=>[x[0],x[1]+' '+x[0]]))}</div></div>
+<div class="mr"><small>쇼핑</small><div>${row('shop',SC.map(x=>[x[0],x[1]+' '+x[0]]))}</div></div>
 <div class="mr"><small>동네</small><div class="sl">${row('g',GN.map((n,j)=>[String(j),n]))}</div></div>
 <div class="mr"><small>날짜</small><div class="sl">${DAYS.map((d,j)=>ch('d',j,d[0],j===day)).join('')}${ch('o','1','여는 곳',MF.op)}${ch('i','1','실내',MF.in)}${ch('f','1','♥',MF.fav)}</div></div>
 <div class="mf2"><button data-mx ${any?'':'disabled'}>↺ 처음으로</button><button data-mo>접기 ▲</button></div>`:`<button class="msum" data-mo><span>${esc(sum)} · ${DAYS[day][0]}</span><b>고르기 ▼</b></button>`;$$('#mf .sl').forEach((e,n)=>e.scrollLeft=sx[n]||0)}
 const pad=()=>{const h=$('#mf').getBoundingClientRect().height+34;return{paddingTopLeft:[30,h+10],paddingBottomRight:[30,38],maxZoom:17}};
-const near=i=>Math.abs(P[i].ll[0]-34.69)<.03&&Math.abs(P[i].ll[1]-135.19)<.03;
+const near=i=>Math.abs(A[i].ll[0]-34.69)<.03&&Math.abs(A[i].ll[1]-135.19)<.03;
 // 시내에 있는 곳부터 맞춰 보여 주고, 먼 곳은 「다 보기」로
-function fit(every){const c=mids.filter(near),a=every||MF.g||MF.fav||!c.length?mids:c;if(a.length)M.fitBounds(a.map(i=>P[i].ll),{...pad(),animate:false})}
-function cnt(){if(!M)return;const b=M.getBounds(),out=mids.filter(i=>!b.contains(P[i].ll)).length;$('#mn').innerHTML=mids.length?`${mids.length}곳${out?` · 화면 밖 ${out}곳 <u>다 보기</u>`:''}`:(MF.eat&&!MF.eat.size&&MF.do&&!MF.do.size?'다 꺼져 있어요':'맞는 곳이 없어요')+' <u>처음으로</u>';$('#mn').disabled=!!mids.length&&!out}
-function refil(){mids=picked();msel=null;deck([]);mbar();const b=M.getBounds();if(MF.g||MF.fav||mids.length<=10||!mids.some(i=>b.contains(P[i].ll)))fit();paint();cnt()}
+function fit(every){const c=mids.filter(near),a=every||MF.g||MF.fav||!c.length?mids:c;if(a.length)M.fitBounds(a.map(i=>A[i].ll),{...pad(),animate:false})}
+function cnt(){if(!M)return;const b=M.getBounds(),out=mids.filter(i=>!b.contains(A[i].ll)).length;$('#mn').innerHTML=mids.length?`${mids.length}곳${out?` · 화면 밖 ${out}곳 <u>다 보기</u>`:''}`:(MF.eat&&!MF.eat.size&&MF.do&&!MF.do.size&&MF.shop&&!MF.shop.size?'다 꺼져 있어요':'맞는 곳이 없어요')+' <u>처음으로</u>';$('#mn').disabled=!!mids.length&&!out}
+function refil(){mids=picked();msel=null;deck([]);mbar();const b=M.getBounds();if(MF.g||MF.fav||mids.length<=10||!mids.some(i=>b.contains(A[i].ll)))fit();paint();cnt()}
 
 const TABS=[['map','지도','<path d="M12 21s-7-6.500-7-12a7 7 0 0 1 14 0c0 5.500-7 12-7 12z"/><circle cx="12" cy="9" r="2.500"/>'],['eat','먹기','<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 7h3zM17 3v18"/>'],['do','놀기','<path d="M7 4h10M8 20h8M8 4c0 6 2 5 2 8s-2 4-2 8M16 4c0 6-2 5-2 8s2 4 2 8M9 12h6"/>'],['today','동네','<path d="M3 21h18M5 21V10l5-4v15M10 9h9v12M13 13h3M13 17h3"/>'],['more','더보기','<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>']];
 let tab='map';const draw=()=>{({today,eat:()=>list('eat'),do:()=>list('do'),map,more})[tab]()};
 function go(t,top=true){tab=TABS.some(x=>x[0]===t)?t:'map';$$('.v').forEach(v=>v.classList.toggle('on',v.id===tab));$('#bar').innerHTML=TABS.map(x=>`<button data-tab="${x[0]}" class="${x[0]===tab?'on':''}" ${x[0]===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${x[2]}</svg>${x[1]}</button>`).join('');draw();if(top)scrollTo(0,0)}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(e.target===$('#sheet'))$('#sheet').close();return}const d=b.dataset;
-if(d.tab){history.replaceState(null,'','#'+d.tab);go(d.tab)}else if(d.day){day=+d.day;draw()}else if(d.open)sheet(d.open);else if('close'in d)$('#sheet').close();
+if(d.tab){history.replaceState(null,'','#'+d.tab);go(d.tab)}else if(d.day){day=+d.day;draw()}else if(d.open)sheet(d.open);else if(d.big)big(d.big);else if('gs'in d){mclear();MF.eat=new Set();MF.do=new Set();mopen=false;history.replaceState(null,'','#map');go('map')}else if('close'in d)$('#sheet').close();
 else if(d.fil){fil[tab]=d.fil;draw()}else if('oi'in d){inOnly=!inOnly;draw()}else if('oo'in d){openOnly[tab]=!openOnly[tab];draw()}else if(d.sort){if(d.sort==='near'&&!pos&&!await locate()){toast('위치를 못 받았어요. 위치 권한을 켜 주세요');return}sort=d.sort;draw()}
 else if(d.mp){const[k,v]=d.mp.split(':');flip(k,v);refil()}else if(d.md){day=+d.md;refil()}else if(d.mo==='1'){MF.op=!MF.op;refil()}else if(d.mi){MF.in=!MF.in;refil()}else if(d.mf){MF.fav=!MF.fav;refil();if(MF.fav&&!mids.length)toast('「가고 싶어요」를 누른 곳이 아직 없어요')}else if('mx'in d){mclear();refil();fit()}else if('mo'in d)mfold(!mopen);else if(b.id==='mn'){if(!mids.length){mclear();refil();fit()}else fit(true)}
 else if(b.id==='me'){if(await locate()){if(MEP)MEP.remove();MEP=L.circleMarker(pos,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(M);M.setView(pos,16)}else toast('위치를 못 받았어요. 위치 권한을 켜 주세요')}
@@ -247,7 +247,7 @@ else if(d.say){if(!window.speechSynthesis)return toast('이 폰에선 소리가 
 function keep(){const s=$('#sheet'),t=s.scrollTop;s._k=1;sheet(sel);s.scrollTop=t;s._k=0}
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.ck){S.ck[d.ck]=e.target.checked;save()}});
 document.addEventListener('toggle',e=>{const g=e.target.dataset?.g;if(g!=null)e.target.open?gOpen.add(+g):gOpen.delete(+g)},true);
-$('#sheet').addEventListener('close',()=>{const y=scrollY;if(tab!=='map')draw();else map(true);scrollTo(0,y)});
+$('#sheet').addEventListener('close',()=>{const y=scrollY;if(tab==='more')return;if(tab!=='map')draw();else map(true);scrollTo(0,y)});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 fetch('https://api.open-meteo.com/v1/forecast?latitude=34.69&longitude=135.19&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max&timezone=Asia%2FTokyo&start_date=2027-01-01&end_date=2027-01-03').then(r=>r.json()).then(j=>{const q=j.daily;if(q?.time?.length===3){WX=q.time.map((_,i)=>[q.weather_code[i],Math.round(q.temperature_2m_min[i]),Math.round(q.temperature_2m_max[i]),q.precipitation_probability_max[i],Math.round(q.wind_speed_10m_max[i])]);wxLive=true;if(tab==='today'&&!$('#sheet').open)today()}}).catch(()=>{});
 if(/^#[ms]=/.test(location.hash))history.replaceState(null,'',location.pathname+'#map');go(location.hash.slice(1)||'map');
