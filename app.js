@@ -79,12 +79,23 @@ function mark(k){const on=!S[k][sel];if(on){S[k][sel]=1;if(k==='skip'){delete S.
 
 const SAY=[['(숙소에서) 이 가게에 예약 전화 좀 해 주실 수 있어요?','このお店に予約の電話をしていただけますか','코노 오미세니 요야쿠노 뎅와오 시테 이타다케마스카'],['예약했어요','予約しています','요야쿠 시테 이마스'],['네 명이에요','四人です','요닌데스'],['얼마나 기다려요?','どのくらい待ちますか','도노쿠라이 마치마스카'],['추천이 뭐예요?','おすすめは何ですか','오스스메와 난데스카'],['이거 주세요','これをください','코레오 쿠다사이'],['한국어 메뉴 있어요?','韓国語のメニューはありますか','캉코쿠고노 메뉴와 아리마스카'],['카드 돼요?','カードは使えますか','카도와 츠카에마스카'],['계산해 주세요','お会計お願いします','오카이케 오네가이시마스'],['포장해 주세요','持ち帰りでお願いします','모치카에리데 오네가이시마스'],['오늘 몇 시까지 해요?','今日は何時までですか','쿄와 난지마데데스카'],['짐 맡길 수 있어요?','荷物を預けられますか','니모츠오 아즈케라레마스카'],['새해 복 많이 받으세요','あけましておめでとうございます','아케마시테 오메데토 고자이마스']];
 const CK=['여권','Visit Japan Web 등록','현금 엔화 (윤윤, 모토마치 케이크, 다이이치 아사히, 그릴 잇페이는 현금만)','교통카드 (ICOCA 또는 아이폰 지갑)','eSIM 또는 로밍','저녁 스테이크집 예약','우산과 바람막이 (첫날 비)','두꺼운 옷과 장갑 (마야산)','돼지코와 보조배터리'];
+// 12-31에 확인: 포트라이너와 신키버스 새해(1/1~3) 시간표, 호텔 홈페이지의 길 안내
+const airGo=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('神戸空港 第2ターミナル')}&destination=${encodeURIComponent(STAY.j)}&travelmode=transit`;
+const airCard=()=>`<h2>공항에서 숙소까지</h2><div class="card way"><p><b>포트라이너(전철)가 제일 편해요</b><br>10분마다 있고 한 사람 340엔이에요. 숙소까지 30~40분 걸려요.</p>
+<ol><li><b>1터미널 쪽으로 걸어요</b>5~10분 걸리는 바깥길이에요. 역은 1터미널 2층과 이어져 있어요.</li>
+<li><b>「<span lang="ja">神戸空港</span>」역에서 타요</b>매시 00, 10, 20, 30, 40, 50분에 떠나요. 18분 뒤 종점 산노미야(<span lang="ja">三宮</span>)에서 내려요.</li>
+<li><b>개찰구를 나와 오른쪽으로 가요</b>오른쪽 에스컬레이터로 내려가서 왼쪽으로 쭉 가요. 계단을 올라가 문 앞에서 오른쪽으로 쭉 가면 끝 왼쪽에 숙소 자동문이 있어요. 5분쯤 걸려요.</li>
+<li><b>엘리베이터로 17층 프런트에 가요</b>체크인은 14시지만 짐은 그 전에도 무료로 맡아 줘요.</li></ol>
+<a class="btn pri" href="${airGo}" target="_blank" rel="noopener">구글 지도로 길 보기</a></div>
+<details><summary>짐이 무거우면 버스나 택시</summary><div><p><b>버스</b><br>2터미널 바로 앞에서 타요. 1일은 10:57, 11:27, 11:57, 12:27에 있어요. 한 사람 340엔, 33분쯤 걸려요. 「<span lang="ja">神戸三宮バスターミナル</span>」에서 내려 숙소까지 5분쯤 걸어요. 예약은 없고, 자리가 차면 다음 버스를 타요.</p><p style="margin-top:10px"><b>택시</b><br>20~30분, 3,000~4,000엔쯤이에요. 넷이 타면 짐 자리가 좁을 수 있어요.</p><p style="margin-top:10px"><b>역까지만 무료 버스</b><br>2터미널 앞 순환버스는 10:21, 10:31, 10:51, 11:11, 11:21, 11:31, 11:51에 있어요. 배 터미널을 먼저 도는 차는 20분 가까이 걸려서 걷는 게 빨라요.</p></div></details>
+<details><summary>돌아갈 때, 숙소에서 공항</summary><div><p><b>포트라이너</b><br>온 길을 거꾸로 가면 돼요. 산노미야역에서도 매시 00, 10, 20, 30, 40, 50분에 「<span lang="ja">神戸空港</span>」행이 떠나요. 05분, 15분처럼 5로 끝나는 차는 공항에 안 가요. 2터미널까지 40분은 잡으세요.</p><p style="margin-top:10px"><b>버스</b><br>「<span lang="ja">地下鉄三宮駅前</span>」에서 3일 15:05와 16:10에 떠나 23분 뒤 2터미널 앞에 서요. 그다음은 17:32라서 18:40 비행기엔 늦어요.</p></div></details>`;
 function more(){const shut=Object.keys(P).filter(i=>P[i].h.includes('x'));
 $('#more').innerHTML=`<h1>더보기</h1>
 <h2>비행기</h2><div class="card">${FLY.filter(Boolean).map(f=>`<div class="fr"><small>${f[0]}</small><span>${f[1]} <b>${f[2]}</b></span><i>→</i><span>${f[3]} <b>${f[4]}</b></span></div>`).join('')}</div>
+${airCard()}
 <h2>숙소</h2>${homeCard()}
 <h2>챙겨 둘 것</h2>
-<details><summary>공항에서 시내, 시내에서 이동</summary><div><p><b>고베공항 → 산노미야</b><br>국제선은 2터미널이에요. 공항역까지 걷거나 무료 순환버스를 타고, 포트라이너로 약 18분, 340엔. 2터미널에서 산노미야로 바로 가는 버스도 있어요.</p><p style="margin-top:10px"><b>시내</b><br>산노미야, 모토마치, 난킨마치, 항구는 걸어서 이어져요. 시티루프 버스는 1월 3일까지 하버랜드에 안 서요. 하버랜드는 JR 고베역에서 걸어가세요.</p></div></details>
+<details><summary>시내에서 이동</summary><div><p>산노미야, 모토마치, 난킨마치, 항구는 걸어서 이어져요. 시티루프 버스는 1월 3일까지 하버랜드에 안 서요. 하버랜드는 JR 고베역에서 걸어가세요.</p></div></details>
 <details><summary>가게에서 쓸 말</summary><div>${SAY.map((s,i)=>`<div class="say"><div><span class="sub">${s[0]}</span><div class="jp" lang="ja">${s[1]}</div><span class="sub">${s[2]}</span></div><button class="go" data-say="${i}">듣기</button></div>`).join('')}</div></details>
 <details><summary>준비물</summary><div>${CK.map((c,i)=>`<label class="ck"><input type="checkbox" data-ck="${i}" ${S.ck[i]?'checked':''}>${c}</label>`).join('')}</div></details>
 <details><summary>새해에 쉬는 곳</summary><div>${shut.map(i=>`<div class="ck"><span style="flex:1">${esc(P[i].n)}</span><span class="x">${P[i].h.map((h,d)=>h==='x'?DAYS[d][0]:'').filter(Boolean).join(', ')}</span></div>`).join('')}<p style="margin-top:12px"><b>3일 내내 쉬어요</b><br>엄마 카드: 프로인드리브, 그릴 잇페이 산노미야점, 고베시립박물관, 고베해양박물관</p><p style="margin-top:8px">저장한 릴스: hibi, 카페 앤섬, 그릴 주지야, 고항야, 바 딜런, 서서 마시는 반, 카와안, 더 북 엔드(사진집 책방), 에디션 시(티셔츠와 가방 프린팅), 타카타야 쿄점(오뎅), 고에몬(술집), 키토(KIITO, 디자인 전시관), 고베시립박물관, 고베해양박물관</p><p style="margin-top:8px">그 밖에: 그릴 스에마츠, 요쇼쿠노 아사히, 모토마치 산토스, 토어로드 델리카테센, 히로시게 규동, 아카만 교자, 효고현립미술관</p></div></details>
