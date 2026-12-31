@@ -87,8 +87,20 @@ const airCard=()=>`<h2>공항에서 숙소까지</h2><div class="card way"><p><b
 <li><b>개찰구를 나와 오른쪽으로 가요</b>오른쪽 에스컬레이터로 내려가서 왼쪽으로 쭉 가요. 계단을 올라가 문 앞에서 오른쪽으로 쭉 가면 끝 왼쪽에 숙소 자동문이 있어요. 5분쯤 걸려요.</li>
 <li><b>엘리베이터로 17층 프런트에 가요</b>체크인은 14시지만 짐은 그 전에도 무료로 맡아 줘요.</li></ol>
 <a class="btn pri" href="${airGo}" target="_blank" rel="noopener">구글 지도로 길 보기</a></div>
-<details><summary>짐이 무거우면 버스나 택시</summary><div><p><b>버스</b><br>2터미널 바로 앞에서 타요. 1일은 10:57, 11:27, 11:57, 12:27에 있어요. 한 사람 340엔, 33분쯤 걸려요. 「<span lang="ja">神戸三宮バスターミナル</span>」에서 내려 숙소까지 5분쯤 걸어요. 예약은 없고, 자리가 차면 다음 버스를 타요.</p><p style="margin-top:10px"><b>택시</b><br>20~30분, 3,000~4,000엔쯤이에요. 넷이 타면 짐 자리가 좁을 수 있어요.</p><p style="margin-top:10px"><b>역까지만 무료 버스</b><br>2터미널 앞 순환버스는 10:21, 10:31, 10:51, 11:11, 11:21, 11:31, 11:51에 있어요. 배 터미널을 먼저 도는 차는 20분 가까이 걸려서 걷는 게 빨라요.</p></div></details>
+<details><summary>짐이 무거우면 버스나 택시</summary><div><p><b>버스</b><br>2터미널 바로 앞에서 타요. 1일은 10:57, 11:27, 11:57, 12:27에 있어요. 한 사람 340엔, 33분쯤 걸려요. 「<span lang="ja">神戸三宮バスターミナル</span>」에서 내려 숙소까지 5분쯤 걸어요. 예약은 없고, 자리가 차면 다음 버스를 타요.</p><p style="margin-top:10px"><b>택시</b><br>2터미널 밖에도 승강장이 있어요. 산노미야까지 15~30분, 3,000~5,000엔쯤이에요. 넷이 타면 짐 자리가 좁을 수 있어요.</p><p style="margin-top:10px"><b>역까지만 무료 버스</b><br>2터미널 앞 순환버스는 10:21, 10:31, 10:51, 11:11, 11:21, 11:31, 11:51에 있어요. 배 터미널을 먼저 도는 차는 20분 가까이 걸려서 걷는 게 빨라요.</p></div></details>
 <details><summary>돌아갈 때, 숙소에서 공항</summary><div><p><b>포트라이너</b><br>온 길을 거꾸로 가면 돼요. 산노미야역에서도 매시 00, 10, 20, 30, 40, 50분에 「<span lang="ja">神戸空港</span>」행이 떠나요. 05분, 15분처럼 5로 끝나는 차는 공항에 안 가요. 2터미널까지 40분은 잡으세요.</p><p style="margin-top:10px"><b>버스</b><br>「<span lang="ja">地下鉄三宮駅前</span>」에서 3일 15:05와 16:10에 떠나 23분 뒤 2터미널 앞에 서요. 그다음은 17:32라서 18:40 비행기엔 늦어요.</p></div></details>`;
+// 12-31에 확인: 긴키운수국 고베 택시 요금표(2025-11-27부터), 우버 지역 목록, 카카오모빌리티 안내. 카카오T가 고베에서 되는지는 확인 못 함
+const TX=[['(숙소나 가게에서) 택시 불러 주실 수 있어요?','タクシーを呼んでいただけますか','타쿠시오 욘데 이타다케마스카'],['(지도를 보여 주며) 여기까지 가 주세요','ここまでお願いします','코코마데 오네가이시마스'],['숙소까지 가 주세요','レムプラス神戸三宮までお願いします','레무푸라스 코베 산노미야마데 오네가이시마스'],['고베공항 2터미널까지 가 주세요','神戸空港の第2ターミナルまでお願いします','코베쿠코노 다이니 타미나루마데 오네가이시마스'],['카드 돼요?','カードは使えますか','카도와 츠카에마스카'],['여기서 내려 주세요','ここで降ろしてください','코코데 오로시테 쿠다사이']];
+const sayRow=(s,i)=>`<div class="say"><div><span class="sub">${s[0]}</span><div class="jp" lang="ja">${s[1]}</div><span class="sub">${s[2]}</span></div><button class="go" data-say="${i}">듣기</button></div>`;
+const taxi=()=>`<details><summary>택시 타는 법</summary><div class="way"><p><b>앱으로 부르기</b><br>카카오T에서 한국어로 목적지를 찾고, 등록해 둔 카드로 원화 결제돼요. 탈 때 앱에 뜬 확인번호를 기사님께 보여 주세요. 일본에서는 되는데 고베도 되는지는 확인하지 못했어요. 안 잡히면 우버를 쓰세요. 우버는 고베에서 돼요.</p>
+<p style="margin-top:14px"><b>승강장이나 길에서 타기</b></p>
+<ol><li><b>빨간 「<span lang="ja">空車</span>」가 빈 차예요</b>앞유리에 켜져 있어요. JR 산노미야역 중앙 개찰구 북쪽 승강장에 차가 많은 편이에요.</li>
+<li><b>뒷문은 자동이에요</b>탈 때도 내릴 때도 손대지 말고 기다려요. 뒷자리도 안전벨트를 매요.</li>
+<li><b>일본어 이름이나 주소를 보여 줘요</b>구글 지도에서 갈 곳을 띄워 보여 주면 돼요. 할 말은 아래에 있어요.</li>
+<li><b>내릴 때 미터기 금액만 내요</b>팁은 없어요. 카드가 안 되는 차도 있으니 현금을 챙겨요.</li></ol>
+<p><b>요금</b><br>일반 택시는 1.3km까지 700엔, 그다음 225m마다 100엔쯤이에요. 밤 10시부터 새벽 5시까지는 20% 더 비싸요. 사람 수가 아니라 차 한 대 값이에요.</p>
+<p style="margin-top:14px"><b>넷이 탈 때</b><br>어른 4명까지 한 대에 타요. 캐리어가 많으면 못 탈 수도 있어요.</p>
+<p style="margin:14px 0 8px"><b>택시에서 쓸 말</b></p>${TX.map((s,i)=>sayRow(s,SAY.length+i)).join('')}</div></details>`;
 function more(){const shut=Object.keys(P).filter(i=>P[i].h.includes('x'));
 $('#more').innerHTML=`<h1>더보기</h1>
 <h2>비행기</h2><div class="card">${FLY.filter(Boolean).map(f=>`<div class="fr"><small>${f[0]}</small><span>${f[1]} <b>${f[2]}</b></span><i>→</i><span>${f[3]} <b>${f[4]}</b></span></div>`).join('')}</div>
@@ -96,7 +108,8 @@ ${airCard()}
 <h2>숙소</h2>${homeCard()}
 <h2>챙겨 둘 것</h2>
 <details><summary>시내에서 이동</summary><div><p>산노미야, 모토마치, 난킨마치, 항구는 걸어서 이어져요. 시티루프 버스는 1월 3일까지 하버랜드에 안 서요. 하버랜드는 JR 고베역에서 걸어가세요.</p></div></details>
-<details><summary>가게에서 쓸 말</summary><div>${SAY.map((s,i)=>`<div class="say"><div><span class="sub">${s[0]}</span><div class="jp" lang="ja">${s[1]}</div><span class="sub">${s[2]}</span></div><button class="go" data-say="${i}">듣기</button></div>`).join('')}</div></details>
+${taxi()}
+<details><summary>가게에서 쓸 말</summary><div>${SAY.map(sayRow).join('')}</div></details>
 <details><summary>준비물</summary><div>${CK.map((c,i)=>`<label class="ck"><input type="checkbox" data-ck="${i}" ${S.ck[i]?'checked':''}>${c}</label>`).join('')}</div></details>
 <details><summary>새해에 쉬는 곳</summary><div>${shut.map(i=>`<div class="ck"><span style="flex:1">${esc(P[i].n)}</span><span class="x">${P[i].h.map((h,d)=>h==='x'?DAYS[d][0]:'').filter(Boolean).join(', ')}</span></div>`).join('')}<p style="margin-top:12px"><b>3일 내내 쉬어요</b><br>엄마 카드: 프로인드리브, 그릴 잇페이 산노미야점, 고베시립박물관, 고베해양박물관</p><p style="margin-top:8px">저장한 릴스: hibi, 카페 앤섬, 그릴 주지야, 고항야, 바 딜런, 서서 마시는 반, 카와안, 더 북 엔드(사진집 책방), 에디션 시(티셔츠와 가방 프린팅), 타카타야 쿄점(오뎅), 고에몬(술집), 키토(KIITO, 디자인 전시관), 고베시립박물관, 고베해양박물관</p><p style="margin-top:8px">그 밖에: 그릴 스에마츠, 요쇼쿠노 아사히, 모토마치 산토스, 토어로드 델리카테센, 히로시게 규동, 아카만 교자, 효고현립미술관</p></div></details>
 <details><summary>폰에 앱으로 깔기</summary><div><p>아이폰은 사파리에서 공유 버튼, 「홈 화면에 추가」. 안드로이드는 크롬 메뉴에서 「홈 화면에 추가」.</p><p class="sub" style="margin-top:8px">사파리와 홈 화면 앱은 저장이 따로라서, 깔고 나서 쓰기 시작하세요. 글과 사진은 인터넷이 끊겨도 보여요.</p></div></details>
@@ -166,7 +179,7 @@ else if(d.mp){const[k,v]=d.mp.split(':');flip(k,v);refil()}else if(d.md){day=+d.
 else if(b.id==='me'){if(await locate()){if(MEP)MEP.remove();MEP=L.circleMarker(pos,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(M);M.setView(pos,16)}else toast('위치를 못 받았어요. 위치 권한을 켜 주세요')}
 else if(d.mk)mark(d.mk);else if('om'in d){foc=sel;mclear();history.replaceState(null,'','#map');go('map');$('#sheet').close()}
 else if(d.gm){mclear();MF.g=new Set([d.gm]);history.replaceState(null,'','#map');go('map')}
-else if(d.say){if(!window.speechSynthesis)return toast('이 폰에선 소리가 안 나요');const u=new SpeechSynthesisUtterance(SAY[+d.say][1]);u.lang='ja-JP';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}
+else if(d.say){if(!window.speechSynthesis)return toast('이 폰에선 소리가 안 나요');const u=new SpeechSynthesisUtterance([...SAY,...TX][+d.say][1]);u.lang='ja-JP';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}
 });
 function keep(){const s=$('#sheet'),t=s.scrollTop;s._k=1;sheet(sel);s.scrollTop=t;s._k=0}
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.ck){S.ck[d.ck]=e.target.checked;save()}});
