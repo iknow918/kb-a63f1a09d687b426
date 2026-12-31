@@ -182,6 +182,10 @@ ${airCard()}
 <h2>숙소</h2>${homeCard()}
 ${shop()}
 <h2>챙겨 둘 것</h2>
+<details><summary>트래블로그로 현금 뽑기</summary><div class="way"><button class="btn" data-ga style="margin-bottom:16px">세븐일레븐 ATM 지도에서 보기</button>
+<p><b>카드 앞면 로고부터 보세요</b><br>마스터카드는 세븐일레븐 ATM에서 수수료가 없다고 알려져 있어요. 유니온페이는 0원이었다는 후기도 있고, 붙을 수 있다는 글도 있어요. 화면에 수수료가 뜨면 취소하세요.</p>
+<ol><li><b>카드를 넣고 한국어를 골라요</b></li><li><b>출금을 누르고 비밀번호 4자리를 넣어요</b></li><li><b>금액을 고르고, 엔화로 출금을 골라요</b>원화로 고르면 환율이 나빠질 수 있어요.</li></ol>
+<p class="sub">하나머니에 엔화를 미리 채워 두세요. 수수료 이야기는 2024~2025년 기사와 블로그에서 본 거예요.</p></div></details>
 <details><summary>시내에서 이동</summary><div><p>산노미야, 모토마치, 난킨마치, 항구는 걸어서 이어져요. 시티루프 버스는 1월 3일까지 하버랜드에 안 서요. 하버랜드는 JR 고베역에서 걸어가세요.</p></div></details>
 ${taxi()}
 <details><summary>가게에서 쓸 말</summary><div>${SAY.map(sayRow).join('')}</div></details>
@@ -190,7 +194,7 @@ ${taxi()}
 <details><summary>폰에 앱으로 깔기</summary><div><p>아이폰은 사파리에서 공유 버튼, 「홈 화면에 추가」. 안드로이드는 크롬 메뉴에서 「홈 화면에 추가」.</p><p class="sub" style="margin-top:8px">사파리와 홈 화면 앱은 저장이 따로라서, 깔고 나서 쓰기 시작하세요. 글과 사진은 인터넷이 끊겨도 보여요.</p></div></details>
 <p class="sub">구글과 타베로그 별점, 시간, 후기 요약은 2026년 12월 31일 기준이에요. 후기 요약은 가게마다 구글 9개쯤, 타베로그 8개쯤을 읽고 줄인 거라 전부를 대표하진 않아요. 가게 사진은 구글 지도 이용자 사진, 상품 사진은 제조사와 판매처 사진이에요.</p>`}
 
-const A={...P,...Q};
+const A={...P,...Q,...T};for(const i in T)T[i].e='🏧',T[i].h=['?','?','?'],T[i].sn=T[i].o==='24'?'24시간':T[i].o==='?'?'ATM':T[i].o+'부터';
 // ── 지도. 핀은 이모지, 겹치면 하나로 묶고 +숫자, 이름은 자리가 있을 때만 붙인다
 let M,LG,MEP,foc=null,msel=null,mids=[],deckIds=[];
 const STN=[['산노미야역',34.6949,135.1951],['모토마치역',34.6896,135.1872],['고베역',34.6793,135.1783],['신고베역',34.7061,135.1959],['고베공항',34.6373,135.2291]];
@@ -199,9 +203,11 @@ async function base(){let old=false;const osm=()=>{if(old)return;old=true;L.tile
 try{await js('lib/maplibre-gl.js');await js('lib/leaflet-maplibre-gl.js');const st=await(await fetch('lib/style.json')).json(),g=L.maplibreGL({style:st,interactive:false,attribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap'}).addTo(M),m=g.getMaplibreMap();let up=false;m.on('load',()=>up=true);m.on('error',()=>{if(!up&&!old){osm();M.removeLayer(g)}})}catch{osm()}}
 const wide=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{c.font='700 13px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';return Math.ceil(c.measureText(t).width)+4}})();
 const short=n=>n.split(' · ')[0].replace(/ (본점|산노미야|이쿠타로드|모자이크점|산플라자점)$/,'').replace(/^아리마 온천 /,'');
-const pri=i=>i===msel?1e6:i==='_h'?1e5:(S.fav[i]?1e4:0)-(rank(i)?3e4:0)-(A[i].h[day]==='x'?1e3:0)+A[i].st*Math.log10(A[i].cn+10);
+const pri=i=>i===msel?1e6:i==='_h'?1e5:A[i].k==='atm'?50-far(STAY.ll,A[i].ll):(S.fav[i]?1e4:0)-(rank(i)?3e4:0)-(A[i].h[day]==='x'?1e3:0)+A[i].st*Math.log10(A[i].cn+10);
 const homeCard=()=>`<div class="card home"><span class="nm">🏨 ${esc(STAY.n)}<small lang="ja">${STAY.j}</small><small>${STAY.t}</small></span><a class="go" href="${hotelGo()}" target="_blank" rel="noopener">숙소로</a></div>`;
-function deck(ids){deckIds=ids;$('#mc').innerHTML=ids.length?`${ids.length>1?`<p class="cnt">이 자리에 ${ids.length}곳 · 옆으로 넘기세요</p>`:''}<div class="deck">${ids.map(i=>i==='_h'?homeCard():card(i)).join('')}</div>`:''}
+// 세븐일레븐 ATM 카드. 사진 없이 여는 시간과 거리, 길찾기만
+const atmCard=i=>{const p=T[i];return`<div class="card home"><span class="nm">🏧 ${p.n}<small>${p.o==='24'?'24시간':p.o==='?'?'시간 확인 필요':`아침 ${p.o}에 열어요`}${near(i)?` · 숙소에서 걸어서 ${walk(p)}분쯤`:''}</small>${p.q?'<small>안에 ATM이 있는지는 확인 못 했어요</small>':''}</span><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${ll2(p.ll)}&destination_place_id=${p.p}&travelmode=walking" target="_blank" rel="noopener">길찾기</a></div>`};
+function deck(ids){deckIds=ids;$('#mc').innerHTML=ids.length?`${ids.length>1?`<p class="cnt">이 자리에 ${ids.length}곳 · 옆으로 넘기세요</p>`:''}<div class="deck">${ids.map(i=>i==='_h'?homeCard():T[i]?atmCard(i):card(i)).join('')}</div>`:''}
 function paint(){if(!M)return;LG.clearLayers();const z=M.getZoom(),ll=i=>i==='_h'?STAY.ll:A[i].ll,all=[...mids,'_h'].sort((a,b)=>pri(b)-pri(a)),lead=[];
 for(const id of all){const q=M.project(ll(id),z);let n=null,nd=id==='_h'||id===msel||pri(id)>5e3?15:38;const sh=A[id]?.k==='shop';for(const g of lead){const d=Math.hypot(g.q.x-q.x,g.q.y-q.y);if(d<(sh===(A[g.id]?.k==='shop')?nd:Math.min(nd,20))){nd=d;n=g}}n?n.m.push(id):lead.push({id,q,m:[id]})}
 const box=lead.map(g=>[g.q.x-18,g.q.y-18,g.q.x+18,g.q.y+18,g]),hit=(b,own)=>box.some(o=>o[4]!==own&&b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]);
@@ -227,22 +233,25 @@ if(stay===true){deck(deckIds);paint();return}
 const fc=foc;foc=null;msel=fc;deck(fc?[fc]:[]);if(fc)mfold(false);setTimeout(()=>{M.invalidateSize();if(fc&&A[fc].ln)fitLn(A[fc],false);else if(fc)M.setView(A[fc].ll,17,{animate:false});else fit();paint();cnt()},60)}
 // 고르기: 불 켜진 것만 지도에 보인다. null = 전부, 빈 Set = 그 줄 끔
 const EC=[['스테이크·고기','🥩'],['양식','🍛'],['면·만두','🍜'],['카페·빵','☕'],['술·안주','🍶']],DC=[['야경·바다','🌃'],['감각적인 가게','🪞'],['옛 건물·거리','🏛️'],['산책·명소','🌳'],['동물·눈썰매','🐑'],['쇼핑몰·선물','🛍️'],['온천','♨️']],GN=['산노미야','모토마치','항구','기타노','산 위','아리마','멀리'];
-const SC=[['드럭스토어','💊'],['돈키호테','🛒']],MF={eat:null,do:null,shop:null,g:null,fav:false,op:false,in:false};let mopen=true;
+const SC=[['드럭스토어','💊'],['돈키호테','🛒']],MF={eat:null,do:null,shop:null,g:null,fav:false,op:false,in:false,atm:false};let mopen=true;
 const ALL={eat:EC.map(x=>x[0]),do:DC.map(x=>x[0]),shop:SC.map(x=>x[0]),g:GN.map((_,j)=>String(j))};
 const lit=(k,v)=>!!MF[k]&&MF[k].has(v);
-const picked=()=>{const gs=MF.g&&[...MF.g].flatMap(n=>G[+n][2]);return Object.keys(A).filter(i=>{const p=A[i];return(!MF[p.k]||MF[p.k].has(p.c))&&(!gs||gs.includes(p.a))&&(!MF.fav||S.fav[i]&&!rank(i))&&(!MF.op||p.h[day]!=='x')&&(!MF.in||p.in)})};
-const mclear=()=>{MF.eat=MF.do=MF.shop=MF.g=null;MF.fav=MF.op=MF.in=false};
+const picked=()=>{const gs=MF.g&&[...MF.g].flatMap(n=>G[+n][2]);return Object.keys(A).filter(i=>{const p=A[i];if(p.k==='atm')return MF.atm&&(!gs||gs.includes(p.a));return(!MF[p.k]||MF[p.k].has(p.c))&&(!gs||gs.includes(p.a))&&(!MF.fav||S.fav[i]&&!rank(i))&&(!MF.op||p.h[day]!=='x')&&(!MF.in||p.in)})};
+const mclear=()=>{MF.eat=MF.do=MF.shop=MF.g=null;MF.fav=MF.op=MF.in=MF.atm=false};
+// ATM만 보기. 다른 핀을 다 끄고 숙소(위치를 받았으면 내 위치) 둘레부터
+const atmOnly=()=>{mclear();MF.eat=new Set();MF.do=new Set();MF.shop=new Set();MF.atm=true},atmView=()=>{const h=pos&&far(pos,STAY.ll)<4?pos:STAY.ll;M.setView(h,16,{animate:false})};
 // 전부가 켜져 있을 때 하나를 누르면 그것만 남고, 그다음부터는 더하고 뺀다. 다 켜지면 전부로 모인다. 동네는 다 끄면 전부로 돌아간다
 function flip(k,v){if(v==='*'){MF[k]=MF[k]||k==='g'?null:new Set();return}
 if(!MF[k]){MF[k]=new Set([v]);return}MF[k].has(v)?MF[k].delete(v):MF[k].add(v);if(MF[k].size===ALL[k].length||k==='g'&&!MF[k].size)MF[k]=null}
 const mfold=v=>{if(mopen!==v){mopen=v;mbar()}};
-function mbar(){const ch=(k,v,t,on)=>`<button class="mch ${on?'on':''}" data-m${k}="${v}" aria-pressed="${on}">${on?'✓ ':''}${t}</button>`,any=MF.eat||MF.do||MF.shop||MF.g||MF.fav||MF.op||MF.in;
+function mbar(){const ch=(k,v,t,on)=>`<button class="mch ${on?'on':''}" data-m${k}="${v}" aria-pressed="${on}">${on?'✓ ':''}${t}</button>`,any=MF.atm||MF.eat||MF.do||MF.shop||MF.g||MF.fav||MF.op||MF.in;
 const row=(k,a)=>ch('p',k+':*','전부',!MF[k])+a.map(x=>ch('p',k+':'+x[0],x[1],lit(k,x[0]))).join('');
 const nm={eat:'먹기',do:'놀기',shop:'쇼핑'},sm=k=>MF[k]?[...({eat:EC,do:DC,shop:SC})[k]].filter(x=>MF[k].has(x[0])).map(x=>x[1]+' '+x[0]):[nm[k]+' 전부'];
-const sum=[...(MF.eat||MF.do||MF.shop?[...sm('eat'),...sm('do'),...sm('shop')]:['전부']),...(MF.g?[...MF.g].sort().map(n=>GN[+n]):[]),MF.op?'여는 곳만':'',MF.in?'실내만':'',MF.fav?'♥만':''].filter(Boolean).join(', ');
+const sum=[...(MF.eat||MF.do||MF.shop?[...sm('eat'),...sm('do'),...sm('shop')]:['전부']),MF.atm?'🏧 세븐일레븐 ATM':'',...(MF.g?[...MF.g].sort().map(n=>GN[+n]):[]),MF.op?'여는 곳만':'',MF.in?'실내만':'',MF.fav?'♥만':''].filter(Boolean).join(', ');
 const sx=$$('#mf .sl').map(e=>e.scrollLeft);$('#mf').innerHTML=mopen?`<div class="mr"><small>먹기</small><div>${row('eat',EC.map(x=>[x[0],x[1]+' '+x[0]]))}</div></div>
 <div class="mr"><small>놀기</small><div>${row('do',DC.map(x=>[x[0],x[1]+' '+x[0]]))}</div></div>
 <div class="mr"><small>쇼핑</small><div>${row('shop',SC.map(x=>[x[0],x[1]+' '+x[0]]))}</div></div>
+<div class="mr"><small>현금</small><div>${ch('a','1','🏧 세븐일레븐 ATM',MF.atm)}</div></div>
 <div class="mr"><small>동네</small><div class="sl">${row('g',GN.map((n,j)=>[String(j),n]))}</div></div>
 <div class="mr"><small>날짜</small><div class="sl">${DAYS.map((d,j)=>ch('d',j,d[0],j===day)).join('')}${ch('o','1','여는 곳',MF.op)}${ch('i','1','실내',MF.in)}${ch('f','1','♥',MF.fav)}</div></div>
 <div class="mf2"><button data-mx ${any?'':'disabled'}>↺ 처음으로</button><button data-mo>접기 ▲</button></div>`:`<button class="msum" data-mo><span>${esc(sum)} · ${DAYS[day][0]}</span><b>고르기 ▼</b></button>`;$$('#mf .sl').forEach((e,n)=>e.scrollLeft=sx[n]||0)}
@@ -257,9 +266,9 @@ const TABS=[['map','지도','<path d="M12 21s-7-6.500-7-12a7 7 0 0 1 14 0c0 5.50
 let tab='map';const draw=()=>{({today,eat:()=>list('eat'),do:()=>list('do'),map,more})[tab]()};
 function go(t,top=true){tab=TABS.some(x=>x[0]===t)?t:'map';$$('.v').forEach(v=>v.classList.toggle('on',v.id===tab));$('#bar').innerHTML=TABS.map(x=>`<button data-tab="${x[0]}" class="${x[0]===tab?'on':''}" ${x[0]===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${x[2]}</svg>${x[1]}</button>`).join('');draw();if(top)scrollTo(0,0)}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(e.target===$('#sheet'))$('#sheet').close();return}const d=b.dataset;
-if(d.tab){history.replaceState(null,'','#'+d.tab);go(d.tab)}else if(d.day){day=+d.day;draw()}else if(d.open)sheet(d.open);else if(d.big)big(d.big);else if('gs'in d){mclear();MF.eat=new Set();MF.do=new Set();mopen=false;history.replaceState(null,'','#map');go('map')}else if('close'in d)$('#sheet').close();
+if(d.tab){history.replaceState(null,'','#'+d.tab);go(d.tab)}else if(d.day){day=+d.day;draw()}else if(d.open)sheet(d.open);else if(d.big)big(d.big);else if('gs'in d){mclear();MF.eat=new Set();MF.do=new Set();mopen=false;history.replaceState(null,'','#map');go('map')}else if('ga'in d){atmOnly();mopen=false;history.replaceState(null,'','#map');go('map');setTimeout(atmView,90)}else if('close'in d)$('#sheet').close();
 else if(d.fil){fil[tab]=d.fil;draw()}else if('oi'in d){inOnly=!inOnly;draw()}else if('oo'in d){openOnly[tab]=!openOnly[tab];draw()}else if(d.sort){if(d.sort==='near'&&!pos&&!await locate()){toast('위치를 못 받았어요. 위치 권한을 켜 주세요');return}sort=d.sort;draw()}
-else if(d.mp){const[k,v]=d.mp.split(':');flip(k,v);refil()}else if(d.md){day=+d.md;refil()}else if(d.mo==='1'){MF.op=!MF.op;refil()}else if(d.mi){MF.in=!MF.in;refil()}else if(d.mf){MF.fav=!MF.fav;refil();if(MF.fav&&!mids.length)toast('「가고 싶어요」를 누른 곳이 아직 없어요')}else if('mx'in d){mclear();refil();fit()}else if('mo'in d)mfold(!mopen);else if(b.id==='mn'){if(!mids.length){mclear();refil();fit()}else fit(true)}
+else if(d.mp){const[k,v]=d.mp.split(':');flip(k,v);refil()}else if(d.md){day=+d.md;refil()}else if(d.mo==='1'){MF.op=!MF.op;refil()}else if(d.ma){if(MF.atm){MF.atm=false;if([MF.eat,MF.do,MF.shop].every(x=>x&&!x.size))MF.eat=MF.do=MF.shop=null;refil()}else if(!MF.eat&&!MF.do&&!MF.shop&&!MF.g&&!MF.fav){atmOnly();mopen=false;refil();atmView()}else{MF.atm=true;refil()}}else if(d.mi){MF.in=!MF.in;refil()}else if(d.mf){MF.fav=!MF.fav;refil();if(MF.fav&&!mids.length)toast('「가고 싶어요」를 누른 곳이 아직 없어요')}else if('mx'in d){mclear();refil();fit()}else if('mo'in d)mfold(!mopen);else if(b.id==='mn'){if(!mids.length){mclear();refil();fit()}else fit(true)}
 else if(b.id==='me'){if(await locate()){if(MEP)MEP.remove();MEP=L.circleMarker(pos,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(M);M.setView(pos,16)}else toast('위치를 못 받았어요. 위치 권한을 켜 주세요')}
 else if(d.mk)mark(d.mk);else if('om'in d){foc=sel;mclear();history.replaceState(null,'','#map');go('map');$('#sheet').close()}
 else if(d.gm){mclear();MF.g=new Set([d.gm]);history.replaceState(null,'','#map');go('map')}
