@@ -67,7 +67,7 @@ ${picks.length?`<h2>가고 싶은 곳</h2>${byOpen(picks).map(card).join('')}<h2
 ${G.map((g,n)=>{const a=ids.filter(i=>g[2].includes(P[i].a)),e=byOpen(a.filter(i=>P[i].k==='eat')),d=byOpen(a.filter(i=>P[i].k==='do')),ds=a.map(i=>far(P[i].ll,HUB)).sort((x,y)=>x-y),m=ds[ds.length>>1];return`<details class="gr" data-g="${n}" ${gOpen.has(n)?'open':''}><summary><span>${g[0]}<small>${g[1]}<br>${[e.length?`먹을 곳 ${e.length}`:'',d.length?`놀 곳 ${d.length}`:''].filter(Boolean).join(', ')}${n===0||n===6?'':` · 산노미야역에서 직선 ${n===4?ds[0].toFixed(1)+'~'+ds.at(-1).toFixed(1):m<10?m.toFixed(1):Math.round(m)}km`}</small></span></summary><div><button class="btn" data-gm="${n}" style="margin-bottom:14px">이 동네 지도로 보기</button>${d.length?`<h3>놀 곳</h3>${d.map(card).join('')}`:''}${e.length?`<h3>먹을 곳</h3>${e.map(card).join('')}`:''}</div></details>`}).join('')}
 ${homeCard()}`}
 
-const CH={eat:['전체','스테이크·고기','양식','면·만두','카페·빵','술·안주'],do:['전체','야경·바다','감각적인 가게','옛 건물·거리','산책·명소','동물·눈썰매','쇼핑몰·선물','온천']};
+const CH={eat:['전체','스테이크·고기','스시','양식','면·만두','카페·빵','술·안주'],do:['전체','야경·바다','감각적인 가게','옛 건물·거리','산책·명소','동물·눈썰매','쇼핑몰·선물','온천']};
 function list(k){let ids=Object.keys(P).filter(i=>P[i].k===k&&(fil[k]==='전체'||P[i].c===fil[k])&&(k==='eat'||!inOnly||P[i].in));const W=ids.filter(i=>rank(i)===2),N=ids.filter(i=>rank(i)===1);ids=ids.filter(i=>!rank(i));const all=ids.length;if(openOnly[k])ids=ids.filter(i=>P[i].h[day]!=='x');const hid=all-ids.length;
 const so=sort==='tabe'&&k==='do'?'star':sort;ids.sort((a,b)=>so==='near'&&pos?dist(P[a])-dist(P[b]):(so==='tabe'?(P[b].tr||0)-(P[a].tr||0):0)||(P[b].st-P[a].st)||(P[b].cn-P[a].cn));
 const cx=$('#'+k+' .chips')?.scrollLeft||0;$('#'+k).innerHTML=`<h1>${k==='eat'?'뭐 먹지':'뭐 하지'}</h1>${dayBar()}<div class="chips">${CH[k].map(c=>`<button class="chip ${fil[k]===c?'on':''}" data-fil="${c}">${c}</button>`).join('')}</div>
@@ -269,7 +269,7 @@ mids=picked();mbar();
 if(stay===true){deck(deckIds);paint();return}
 const fc=foc;foc=null;msel=fc;deck(fc?[fc]:[]);if(fc)mfold(false);setTimeout(()=>{M.invalidateSize();if(fc&&A[fc].ln)fitLn(A[fc],false);else if(fc)M.setView(A[fc].ll,17,{animate:false});else fit();paint();cnt()},60)}
 // 고르기: 불 켜진 것만 지도에 보인다. null = 전부, 빈 Set = 그 줄 끔
-const EC=[['스테이크·고기','🥩'],['양식','🍛'],['면·만두','🍜'],['카페·빵','☕'],['술·안주','🍶']],DC=[['야경·바다','🌃'],['감각적인 가게','🪞'],['옛 건물·거리','🏛️'],['산책·명소','🌳'],['동물·눈썰매','🐑'],['쇼핑몰·선물','🛍️'],['온천','♨️']],GN=['산노미야','모토마치','항구','기타노','산 위','아리마','멀리'];
+const EC=[['스테이크·고기','🥩'],['스시','🍣'],['양식','🍛'],['면·만두','🍜'],['카페·빵','☕'],['술·안주','🍶']],DC=[['야경·바다','🌃'],['감각적인 가게','🪞'],['옛 건물·거리','🏛️'],['산책·명소','🌳'],['동물·눈썰매','🐑'],['쇼핑몰·선물','🛍️'],['온천','♨️']],GN=['산노미야','모토마치','항구','기타노','산 위','아리마','멀리'];
 const SC=[['드럭스토어','💊'],['돈키호테','🛒']],MF={eat:null,do:null,shop:null,g:null,fav:false,op:false,in:false,atm:false,bus:false};let mopen=true;
 const ALL={eat:EC.map(x=>x[0]),do:DC.map(x=>x[0]),shop:SC.map(x=>x[0]),g:GN.map((_,j)=>String(j))};
 const lit=(k,v)=>!!MF[k]&&MF[k].has(v);
