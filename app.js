@@ -41,7 +41,19 @@ const far=(a,b)=>{const r=Math.PI/180;return Math.hypot((a[1]-b[1])*Math.cos(b[0
 
 const km=x=>x==null?'':x<1?`${Math.round(x*100)*10}m · `:`${x.toFixed(1)}km · `;
 let tt;const TO=$('#toast'),toast=s=>{const t=TO;($('#sheet').open?$('#sheet'):document.body).append(t);t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
-const locate=()=>new Promise(r=>{if(!navigator.geolocation)return r(false);navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];r(true)},()=>r(false),{enableHighAccuracy:true,timeout:9000,maximumAge:60000})});
+// 내 위치. 지도가 보이는 동안 계속 받아서 점이 따라온다. 화면을 끄거나 다른 탭이면 쉰다
+// f = 지도도 따라 옮기기(손으로 지도를 밀면 꺼진다), w = 첫 위치를 기다리는 쪽들
+const GEO={id:null,acc:0,at:0,no:false,f:false,w:[]},geoKey=v=>{try{if(v===undefined)return localStorage.getItem('kb-geo')==='1';v?localStorage.setItem('kb-geo','1'):localStorage.removeItem('kb-geo')}catch{return false}};
+const geoOff=()=>{if(GEO.id!==null){navigator.geolocation.clearWatch(GEO.id);GEO.id=null}};
+const geoGot=p=>{const c=p.coords,n=Date.now();
+// 방금 받은 것보다 훨씬 부정확한 값은 버린다(점이 튀는 것 막기)
+if(!pos||c.accuracy<=Math.max(30,GEO.acc*1.5)||n-GEO.at>15000){pos=[c.latitude,c.longitude];GEO.acc=c.accuracy;GEO.at=n;GEO.no=false;geoKey(true);mePaint()}
+GEO.w.splice(0).forEach(r=>r(true));if(tab!=='map')geoOff()};
+const geoOn=()=>{if(!navigator.geolocation){GEO.w.splice(0).forEach(r=>r(false));return}if(GEO.id!==null)return;GEO.id=navigator.geolocation.watchPosition(geoGot,e=>{GEO.no=e.code===1;if(GEO.no){geoKey(false);geoOff()}GEO.w.splice(0).forEach(r=>r(false))},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+const locate=()=>new Promise(r=>{GEO.w.push(r);geoOff();geoOn()});
+const geoFail=()=>toast(GEO.no?'위치를 못 받았어요. 위치 권한을 켜 주세요':'위치를 아직 못 잡았어요. 하늘이 보이는 데서 다시 눌러 주세요');
+const geoSync=()=>{if(document.hidden||tab!=='map')geoOff();else if(geoKey())geoOn()};
+document.addEventListener('visibilitychange',geoSync);
 const dayBar=()=>`<div class="days">${DAYS.map((d,i)=>`<button data-day="${i}" class="${i===day?'on':''}" aria-pressed="${i===day}">${d[0]}<small>${d[1]}요일</small></button>`).join('')}</div>`;
 const card=id=>{const p=P[id]||Q[id],k=rank(id);return`<button class="pl ${k?'dim':''}" data-open="${id}"><span class="ph"><img src="img/${id}.jpg" alt="" loading="lazy"></span><span class="tx"><b>${k?`<em class="tag">${k===2?'다녀옴':'안 갈 듯'}</em>`:''}${esc(p.n)}${S.fav[id]?' <span class="mine">♥</span>':''}</b><p>${esc(p.o)}</p>${p.rm&&p.rl.some(x=>x.m&&!x.m.startsWith('콕'))?`<span class="rm">릴스 추천: ${esc(p.rm)}</span>`:''}<span class="meta">${p.e} ${km(dist(p))}${esc(p.a)}${from(p)?` · ${from(p)}`:''}${p.ln?`<br>거리 ${esc(p.lt.split(',')[0])}`:''}<br>${p.rn?esc(p.rn)+' ':''}구글 ${p.st.toFixed(1)}${p.tr?` · 타베로그 <b class="tb">${p.tr.toFixed(2)}</b>`:''}<br>${stat(p)}</span></span></button>`};
 const wxt=c=>c>=71&&c<=77?'눈':c>=51?'비':c>=45?'안개':c>=3?'흐림':c>=1?'구름 조금':'맑음';
@@ -206,7 +218,7 @@ ${taxi()}
 
 const A={...P,...Q,...T};for(const i in T)T[i].e='🏧',T[i].h=['?','?','?'],T[i].sn=T[i].o==='24'?'24시간':T[i].o==='?'?'ATM':T[i].o+'부터';
 // ── 지도. 핀은 이모지, 겹치면 하나로 묶고 +숫자, 이름은 자리가 있을 때만 붙인다
-let M,LG,MEP,foc=null,msel=null,mids=[],deckIds=[];
+let M,LG,MEP,MEC,foc=null,msel=null,mids=[],deckIds=[];
 const STN=[['산노미야역',34.6949,135.1951],['모토마치역',34.6896,135.1872],['고베역',34.6793,135.1783],['신고베역',34.7061,135.1959],['고베공항',34.6373,135.2291]];
 const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
 async function base(){let old=false;const osm=()=>{if(old)return;old=true;L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'soft',attribution:'© OpenStreetMap'}).addTo(M)};
@@ -287,17 +299,19 @@ const pad=()=>{const h=$('#mf').getBoundingClientRect().height+34;return{padding
 const near=i=>Math.abs(A[i].ll[0]-34.69)<.03&&Math.abs(A[i].ll[1]-135.19)<.03;
 // 시내에 있는 곳부터 맞춰 보여 주고, 먼 곳은 「다 보기」로
 function fit(every){if(MF.bus&&!mids.length){M.fitBounds(BL().g.flat(),{...pad(),animate:false});return}const c=mids.filter(near),a=every||MF.g||MF.fav||!c.length?mids:c;if(a.length)M.fitBounds(a.map(i=>A[i].ll),{...pad(),animate:false})}
+function mePaint(){if(!M||!pos)return;if(!MEP){MEC=L.circle(pos,{radius:GEO.acc,stroke:false,fillColor:'#1a73e8',fillOpacity:.13,interactive:false}).addTo(M);MEP=L.marker(pos,{icon:L.divIcon({className:'',html:'<div class="mep"><b>나</b></div>',iconSize:[24,24],iconAnchor:[12,12]}),interactive:false,keyboard:false,zIndexOffset:30000}).addTo(M);M.on('dragstart',()=>{GEO.f=false})}
+MEP.setLatLng(pos);MEC.setLatLng(pos).setRadius(GEO.acc);if(GEO.f)M.panTo(pos)}
 function cnt(){if(!M)return;if(MF.bus&&!mids.length){$('#mn').innerHTML=`🚌 번호 순서로 돌아요 · 한 번 ${BL().fee}엔`;$('#mn').disabled=true;return}const b=M.getBounds(),out=mids.filter(i=>!b.contains(A[i].ll)).length;$('#mn').innerHTML=mids.length?`${mids.length}곳${out?` · 화면 밖 ${out}곳 <u>다 보기</u>`:''}`:(MF.eat&&!MF.eat.size&&MF.do&&!MF.do.size&&MF.shop&&!MF.shop.size?'다 꺼져 있어요':'맞는 곳이 없어요')+' <u>처음으로</u>';$('#mn').disabled=!!mids.length&&!out}
 function refil(){mids=picked();msel=null;deck([]);mbar();const b=M.getBounds();if(MF.g||MF.fav||mids.length<=10||!mids.some(i=>b.contains(A[i].ll)))fit();paint();cnt()}
 
 const TABS=[['map','지도','<path d="M12 21s-7-6.500-7-12a7 7 0 0 1 14 0c0 5.500-7 12-7 12z"/><circle cx="12" cy="9" r="2.500"/>'],['eat','먹기','<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 7h3zM17 3v18"/>'],['do','놀기','<path d="M7 4h10M8 20h8M8 4c0 6 2 5 2 8s-2 4-2 8M16 4c0 6-2 5-2 8s2 4 2 8M9 12h6"/>'],['today','동네','<path d="M3 21h18M5 21V10l5-4v15M10 9h9v12M13 13h3M13 17h3"/>'],['more','더보기','<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>']];
 let tab='map';const draw=()=>{({today,eat:()=>list('eat'),do:()=>list('do'),map,more})[tab]()};
-function go(t,top=true){tab=TABS.some(x=>x[0]===t)?t:'map';$$('.v').forEach(v=>v.classList.toggle('on',v.id===tab));$('#bar').innerHTML=TABS.map(x=>`<button data-tab="${x[0]}" class="${x[0]===tab?'on':''}" ${x[0]===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${x[2]}</svg>${x[1]}</button>`).join('');draw();if(top)scrollTo(0,0)}
+function go(t,top=true){tab=TABS.some(x=>x[0]===t)?t:'map';$$('.v').forEach(v=>v.classList.toggle('on',v.id===tab));$('#bar').innerHTML=TABS.map(x=>`<button data-tab="${x[0]}" class="${x[0]===tab?'on':''}" ${x[0]===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${x[2]}</svg>${x[1]}</button>`).join('');draw();geoSync();mePaint();if(top)scrollTo(0,0)}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(e.target===$('#sheet'))$('#sheet').close();return}const d=b.dataset;
 if(d.tab){history.replaceState(null,'','#'+d.tab);go(d.tab)}else if(d.day){day=+d.day;draw()}else if(d.open)sheet(d.open);else if(d.big)big(d.big);else if('gs'in d){mclear();MF.eat=new Set();MF.do=new Set();mopen=false;history.replaceState(null,'','#map');go('map')}else if('gb'in d){busOnly(d.gb);mopen=false;history.replaceState(null,'','#map');go('map')}else if('ga'in d){atmOnly();mopen=false;history.replaceState(null,'','#map');go('map');setTimeout(atmView,90)}else if('close'in d)$('#sheet').close();
-else if(d.fil){fil[tab]=d.fil;draw()}else if('oi'in d){inOnly=!inOnly;draw()}else if('oo'in d){openOnly[tab]=!openOnly[tab];draw()}else if(d.sort){if(d.sort==='near'&&!pos&&!await locate()){toast('위치를 못 받았어요. 위치 권한을 켜 주세요');return}sort=d.sort;draw()}
+else if(d.fil){fil[tab]=d.fil;draw()}else if('oi'in d){inOnly=!inOnly;draw()}else if('oo'in d){openOnly[tab]=!openOnly[tab];draw()}else if(d.sort){if(d.sort==='near'&&(!pos||Date.now()-GEO.at>60000)&&!await locate()&&!pos){geoFail();return}sort=d.sort;draw()}
 else if(d.mp){const[k,v]=d.mp.split(':');flip(k,v);refil()}else if(d.md){day=+d.md;refil()}else if(d.mo==='1'){MF.op=!MF.op;refil()}else if(d.bs)busPick(+d.bs,true);else if(d.mb){if(MF.bus&&MF.bus!==d.mb){MF.bus=d.mb;if(!picked().length)mopen=false;refil()}else if(MF.bus){MF.bus=false;if(!MF.atm&&[MF.eat,MF.do,MF.shop].every(x=>x&&!x.size))MF.eat=MF.do=MF.shop=null;refil()}else if(!MF.eat&&!MF.do&&!MF.shop&&!MF.g&&!MF.fav){busOnly(d.mb);mopen=false;refil()}else{MF.bus=d.mb;refil()}}else if(d.ma){if(MF.atm){MF.atm=false;if(!MF.bus&&[MF.eat,MF.do,MF.shop].every(x=>x&&!x.size))MF.eat=MF.do=MF.shop=null;refil()}else if(!MF.eat&&!MF.do&&!MF.shop&&!MF.g&&!MF.fav){atmOnly();mopen=false;refil();atmView()}else{MF.atm=true;refil()}}else if(d.mi){MF.in=!MF.in;refil()}else if(d.mf){MF.fav=!MF.fav;refil();if(MF.fav&&!mids.length)toast('「가고 싶어요」를 누른 곳이 아직 없어요')}else if('mx'in d){mclear();refil();fit()}else if('mo'in d)mfold(!mopen);else if(b.id==='mn'){if(!mids.length){mclear();refil();fit()}else fit(true)}
-else if(b.id==='me'){toast('내 위치 찾는 중…');if(await locate()){if(MEP)MEP.remove();MEP=L.marker(pos,{icon:L.divIcon({className:'',html:'<div class="mep"><b>나</b></div>',iconSize:[24,24],iconAnchor:[12,12]}),interactive:false,keyboard:false,zIndexOffset:30000}).addTo(M);mfold(false);M.setView(pos,16);toast('파란 점이 내 위치예요')}else toast('위치를 못 받았어요. 위치 권한을 켜 주세요')}
+else if(b.id==='me'){toast('내 위치 찾는 중…');if(await locate()){if(tab!=='map')return;mePaint();mfold(false);M.setView(pos,16,{animate:false});GEO.f=true;const a=Math.round(GEO.acc);toast(a>1000?'위치가 많이 대략이에요. 폰 위치 설정에서 「정확한 위치」를 켜 주세요':a>60?`지금은 ${a}m쯤 틀릴 수 있어요. 잡히는 대로 점이 맞춰져요`:'파란 점이 내 위치예요. 걸으면 따라와요')}else geoFail()}
 else if(d.mk)mark(d.mk);else if('om'in d){foc=sel;mclear();history.replaceState(null,'','#map');go('map');$('#sheet').close()}
 else if(d.gm){mclear();MF.g=new Set([d.gm]);history.replaceState(null,'','#map');go('map')}
 else if(d.say){if(!window.speechSynthesis)return toast('이 폰에선 소리가 안 나요');const u=new SpeechSynthesisUtterance([...SAY,...TX][+d.say][1]);u.lang='ja-JP';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}
