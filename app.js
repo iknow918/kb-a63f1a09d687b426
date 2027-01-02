@@ -854,7 +854,6 @@ const sum=[...(MF.eat||MF.do||MF.shop?[...sm('eat'),...sm('do'),...sm('shop')]:[
 const sx=$$('#mf .sl').map(e=>e.scrollLeft);$('#mf').innerHTML=mopen?`<div class="mr"><small>먹기</small><div>${row('eat',EC.map(x=>[x[0],x[1]+' '+x[0]]))}</div></div>
 <div class="mr"><small>쇼핑</small><div>${row('shop',SC.map(x=>[x[0],x[1]+' '+x[0]]))}</div></div>
 <div class="mr"><small>그 외</small><div>${ch('p','do:*','🎡 놀 곳',!MF.do)}${ch('a','1','🏧 세븐일레븐 ATM',MF.atm)}</div></div>
-<div class="mr"><small>동네</small><div class="sl">${row('g',GN.map((n,j)=>[String(j),n]))}</div></div>
 <div class="mr"><small>날짜</small><div class="sl">${DAYS.map((d,j)=>ch('d',j,d[0],j===day)).join('')}${ch('o','1','여는 곳',MF.op)}${ch('i','1','실내',MF.in)}${ch('f','1','♥',MF.fav)}</div></div>
 <div class="mf2"><button data-mx ${any?'':'disabled'}>↺ 처음으로</button><button data-mo>접기 ▲</button></div>`:`<button class="msum" data-mo><span>${esc(sum)} · ${DAYS[day][0]}</span><b>고르기 ▼</b></button>`;$$('#mf .sl').forEach((e,n)=>e.scrollLeft=sx[n]||0)}
 const pad=()=>{const h=$('#mf').getBoundingClientRect().height+34;return{paddingTopLeft:[30,h+10],paddingBottomRight:[30,38],maxZoom:17}};
