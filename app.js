@@ -285,7 +285,11 @@ const shop=()=>`<h2>쇼핑과 편의점</h2>
 <li><b>돈은 두 가지로 받아요</b>출국 심사를 지나 기계에서 현금으로 받거나, 미리 등록한 카드로 나중에 받아요.</li></ol>
 <p><b>쓰지 말고 가져가요</b><br>일본에서 뜯어 쓴 화장품이나 먹은 과자는 돌려받지 못해요. 쓸 건 따로 계산하세요.</p>
 <p style="margin:14px 0 12px"><b>마츠모토키요시와 코코카라파인 쿠폰</b><br>1만 엔부터 3%, 3만 엔부터 5%, 5만 엔부터 7% 깎아 줘요. 계산하기 전에 쿠폰 화면을 열어 보여 주세요. 캡처한 건 안 받아요.</p>
-<a class="btn" href="https://en.matsumotokiyoshi.net/coupon" target="_blank" rel="noopener">쿠폰 열기</a></div></details>`;
+<a class="btn" href="https://en.matsumotokiyoshi.net/coupon" target="_blank" rel="noopener">쿠폰 열기</a>
+<p style="margin:22px 0 12px"><b>다이코쿠드럭 쿠폰</b><br>세금 빼고 5,000엔부터 3%, 3만 엔부터 5%, 5만 엔부터 8% 깎아 줘요. 쿠폰 모음 사이트에 있는 거라 지금도 되는지는 확실하지 않아요. 물건을 담기 전에 직원에게 쿠폰 화면을 보여 주고 물어보세요.</p>
+<a class="btn" href="https://taxfreecoupon.com/30" target="_blank" rel="noopener">다이코쿠 쿠폰 열기</a>
+<p style="margin:14px 0 6px">직원에게 보여 줄 말<br><b lang="ja">このクーポンは使えますか？ 免税もできますか？</b><br>이 쿠폰 쓸 수 있나요? 면세도 되나요?</p>
+<p style="margin:14px 0 0"><b>다이코쿠 앱 15% 쿠폰</b><br>1월 14일까지 한 번 쓸 수 있어요. 산 것 중 제일 비싼 물건 1개만 15% 깎아 주고, 다른 쿠폰과 같이 못 써요. 제일 비싼 물건이 전체 금액의 5분의 1을 넘으면 3% 쿠폰보다 이득이에요. 매장 포스터의 QR로 앱을 받아요.</p></div></details>`;
 function more(){const shut=Object.keys(P).filter(i=>P[i].h.includes('x'));
 $('#more').innerHTML=`<h1>더보기</h1>
 <h2>비행기</h2><div class="card">${FLY.filter(Boolean).map(f=>`<div class="fr"><small>${f[0]}</small><span>${f[1]} <b>${f[2]}</b></span><i>→</i><span>${f[3]} <b>${f[4]}</b></span></div>`).join('')}</div>
