@@ -1,5 +1,5 @@
 // 한 번 열어 두면 인터넷이 끊겨도 글과 사진이 열려요. 지도 그림은 인터넷이 필요해요. 고치면 C의 숫자를 올리세요.
-const C='kobe-v38',CORE=['./','app.css','app.js','data.js','lib/leaflet.js','lib/leaflet.css','lib/maplibre-gl.js','lib/leaflet-maplibre-gl.js','lib/style.json','manifest.webmanifest','icon-192.png'];
+const C='kobe-v39',CORE=['./','app.css','app.js','data.js','lib/leaflet.js','lib/leaflet.css','lib/maplibre-gl.js','lib/leaflet-maplibre-gl.js','lib/style.json','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(C);await c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})));const t=await(await c.match('data.js')).text();const ids=[...t.matchAll(/"(\w+)":\{"n":/g)].map(m=>'img/'+m[1]+'.jpg').concat([...(await(await c.match('app.js')).text()).matchAll(/'([bc]_[a-z]+)',/g)].map(m=>'img/'+m[1]+'.jpg'));await Promise.allSettled(ids.map(u=>c.add(u)));self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kobe-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
