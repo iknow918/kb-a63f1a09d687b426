@@ -866,7 +866,7 @@ const SB=[
 ["iena","이에나","IENA","색이 예쁜 프렌치풍 니트와 코트",[["mint","3층 르돔",""]],["f_mledome2"],"https://baycrews.jp/brand/detail/iena",[["s_iena_10","색 고운 브이넥 니트",13860,30],["s_iena_13","분홍 보송 니트",7315,30],["s_iena_6","연분홍 맨투맨",13090,30],["s_iena_5","보아 재킷",25410,30],["s_iena_8","짧은 더블 코트",44660,30],["s_iena_11","파란 터틀 니트",15400,30]]],
 ["snidel","스나이델","SNIDEL","리본, 트위드, 치마가 많은 여성스러운 옷",[["daimaru","3층","1/3 세일 시작"]],["f_g37"],"https://usagi-online.com/brand/snidel/search?sst1=3",[["s_snidel_11","리본 타이 가디건",11165,30],["s_snidel_13","짧은 니트 재킷",14322,30],["s_snidel_12","트위드 원피스",13860,30],["s_snidel_2","체크 미니스커트",8624,30],["s_snidel_5","리본 벨로아 톱",9779,30],["s_snidel_1","누빔 코트",24486,30]]],
 ["frayid","프레이 아이디","FRAY I.D","꽃무늬 원피스와 코트. 조금 더 어른스러워요",[["daimaru","3층","1/3 세일 시작"]],[],"https://usagi-online.com/brand/frayid/search?sst1=3",[["s_frayid_10","분홍 보송 가디건",11880,40],["s_frayid_9","페플럼 블라우스",17710,30],["s_frayid_11","꽃무늬 원피스",13750,50],["s_frayid_7","꽃무늬 겹원피스",12650,50],["s_frayid_13","벨로아 블라우스",17710,30],["s_frayid_5","하늘색 코트",37730,30]]],
-["ropi","로페 피크닉","ROPÉ PICNIC","값이 착하고 단정한 프렌치풍 옷",[["umie","사우스몰 2층","세일 상품 최대 50%"]],["f_u209e"],"https://www.junonline.jp/rope-picnic/",[["s_ropi_0","빨간 보트넥 니트",3842,30],["s_ropi_1","꽈배기 가디건",3993,33],["s_ropi_4","타이 블라우스",3842,30],["s_ropi_3","하이넥 니트",3842,30],["s_ropi_8","울 코트",21890,0],["s_ropi_10","체크 피코트",12100,10]]],
+["ropi","로페 피크닉","ROPÉ PICNIC","값이 착하고 단정한 프렌치풍 옷",[["umie","사우스몰 2층","세일 상품 최대 50%"]],["f_u209e"],"https://www.junonline.jp/rope-picnic/",[["s_ropi_0","빨간 보트넥 니트",3842,30],["s_ropi_1","꽈배기 가디건",3993,33],["s_ropi_4","타이 블라우스",3842,30],["s_ropi_3","하이넥 니트",3842,30],["s_ropi_8","울 코트",21890,0],["s_ropi_10","체크 피코트",12100,0]]],
 ["ss","스픽 앤 스팬","Spick & Span","편하게 매일 입는 니트와 바지",[["mint","2층",""]],["f_mspickandspan2"],"https://baycrews.jp/brand/detail/spickandspan",[["s_ss_8","줄무늬 니트",13200,20],["s_ss_3","단추 달린 니트",16170,30],["s_ss_9","빨간 터틀 니트",12320,30],["s_ss_1","회색 바지",11550,30],["s_ss_12","카멜 짧은 재킷",32340,30],["s_ss_2","베이지 짧은 코트",39600,0]]],
 ["celford","셀포드","CELFORD","하객룩 느낌의 원피스와 가디건",[["daimaru","3층","1/3 세일 시작"]],[],"https://usagi-online.com/brand/celford/search?sst1=3",[["s_celford_4","레이스 깃 가디건",13860,30],["s_celford_9","분홍 니트 원피스",18172,30],["s_celford_5","니트 원피스 세트",19250,30],["s_celford_6","털 밑단 재킷",19250,30],["s_celford_10","줄무늬 레이스 톱",10560,40],["s_celford_7","흰 긴 코트",27720,30]]],
 ["js","저널 스탠다드","JOURNAL STANDARD","편한 캐주얼과 겉옷",[["mint","3층",""]],["f_mjournalstandard2"],"https://baycrews.jp/brand/detail/journalstandard",[["s_js_2","아가일 가디건",15400,0],["s_js_3","레이스 소매 니트",8470,30],["s_js_12","보송한 회색 니트",9240,30],["s_js_7","숄 달린 니트",11550,30],["s_js_11","가죽 느낌 재킷",20790,30],["s_js_1","더블 피코트",47740,30]]],
@@ -909,10 +909,10 @@ const SB=[
 ["mari","마리메꼬","marimekko","꽃무늬 옷, 가방, 컵",[["mint","5층","시즌 상품 30~40% 세일"]],["f_mmarimekko1"],"",[]],
 ["acne","아크네 스튜디오","Acne Studios","머플러와 데님. 많이 비싸요",[["gallery","2층",""]],["f_g30"],"",[]],
 ["mm6","MM6 메종 마르지엘라","MM6 Maison Margiela","독특한 모양의 옷과 가방. 많이 비싸요",[["gallery","2층",""]],["f_g29"],"",[]],
-["lowrys","로리즈 팜","LOWRYS FARM","니트, 셔츠 같은 기본 일상복",[["umie","사우스몰 2층","최대 60% 세일"]],["f_u25e"],"",[]],
-["clip","스튜디오 클립","studio CLIP","편한 옷과 생활 소품",[["umie","사우스몰 2층","20~50% 세일"]],["f_u9e"],"",[]],
-["aholic","아메리칸 홀릭","AMERICAN HOLIC","맞춰 입기 쉬운 어른 캐주얼",[["umie","사우스몰 3층","최대 60% 세일"]],["f_u222e"],"",[]],
-["niko","니코앤드","niko and ...","옷, 소품, 가구를 같이 파는 큰 매장",[["umie","노스몰 1층","리버시블 재킷 50% 세일"]],["f_u213e"],"",[]],
+["lowrys","로리즈 팜","LOWRYS FARM","니트, 셔츠 같은 기본 일상복",[["umie","사우스몰 2층","최대 60% 세일"]],["f_u25e"],"https://www.dot-st.com/lowrysfarm/",[["s_lowrys_2","프릴 가디건",3300,40],["s_lowrys_17","프릴 브이넥 가디건",6050,0],["s_lowrys_5","줄무늬 니트",3593,40],["s_lowrys_8","새틴 긴 치마",5280,20],["s_lowrys_3","보아 재킷",7920,40],["s_lowrys_15","프릴 재킷",11000,0]]],
+["clip","스튜디오 클립","studio CLIP","편한 옷과 생활 소품",[["umie","사우스몰 2층","20~50% 세일"]],["f_u9e"],"https://www.dot-st.com/studioclip/",[["s_clip_19","빨간 니트",2744,50],["s_clip_18","주름 긴 치마",7590,0],["s_clip_5","양면 점퍼",4314,52],["s_clip_4","더블 코트",4635,45],["s_clip_7","긴 코트",7399,35],["s_clip_10","넓은 바지",3857,35]]],
+["aholic","아메리칸 홀릭","AMERICAN HOLIC","맞춰 입기 쉬운 어른 캐주얼",[["umie","사우스몰 3층","최대 60% 세일"]],["f_u222e"],"https://stripe-club.com/brand/american-holic/",[["s_aholic_4","연두 니트",2393,40],["s_aholic_7","빨간 니트",2443,30],["s_aholic_11","레이스 밑단 맨투맨",2245,50],["s_aholic_8","가디건",2443,30],["s_aholic_5","소매 배색 니트",2245,50],["s_aholic_2","양면 보아 점퍼",6293,30]]],
+["niko","니코앤드","niko and ...","옷, 소품, 가구를 같이 파는 큰 매장",[["umie","노스몰 1층","리버시블 재킷 50% 세일"]],["f_u213e"],"https://www.dot-st.com/nikoand/",[["s_niko_18","줄무늬 헨리넥",5500,0],["s_niko_0","보송한 코트",6930,37],["s_niko_4","보아 재킷",6839,28],["s_niko_2","코듀로이 멜빵바지",5119,36],["s_niko_8","무늬 니트",3675,51],["s_niko_19","민트 맨투맨",6600,0]]],
 ["gap","갭","GAP","미국 기본 캐주얼",[["umie","사우스몰 2층","최대 50% 세일"]],["f_u31e"],"",[]],
 ["axes","악시즈 팜므","axes femme","레이스와 꽃무늬, 빈티지풍 옷",[["umie","사우스몰 3층",""]],["f_u191e"],"",[]],
 ["samansa","사만사 모스모스","Samansa Mos2","면과 린넨 느낌의 편한 옷",[["umie","사우스몰 2층",""]],["f_u137e"],"",[]],
@@ -920,6 +920,26 @@ const SB=[
 ["small","스몰 체인지","Small Change","60~80년대 미국, 유럽 빈티지. 11~21시",[["motomachi","1번가",""]],["f_k370x1"],"",[]],
 ["grape","그레이프프루트 문","Grapefruit Moon","50~90년대 빈티지와 수입 옷. 11~21시",[["motomachi","1번가",""]],["f_k390x1"],"",[]],
 ["step","스텝 어헤드","STEP AHEAD","하라주쿠에서 시작한 미국 구제. 11~20시",[["motomachi","1번가",""]],["f_k387x1"],"",[]],
+["gw","글로벌 워크","GLOBAL WORK","값이 착한 일본 가족 캐주얼",[["umie","노스몰 2층","겨울 세일 중"]],["f_u167e"],"https://www.dot-st.com/globalwork/",[["s_gw_12","보송한 니트",2019,55],["s_gw_17","골지 가디건",2245,55],["s_gw_9","누빔 점퍼",4944,55],["s_gw_16","보아 점퍼",4044,55],["s_gw_13","짧은 코트",4494,55],["s_gw_18","도톰한 니트",4193,30]]],
+["ing","잉","INGNI","리본, 프릴이 많은 귀여운 옷. 값이 싸요",[["umie","사우스몰 2층",""]],["f_u27e"],"https://www.ingni-store.com/",[["s_ing_2","프릴 가디건",4389,0],["s_ing_1","리본 가디건",4389,0],["s_ing_4","금단추 니트",3861,10],["s_ing_3","레이스 원피스",6831,10],["s_ing_15","머메이드 치마",2750,31],["s_ing_18","원피스 세트",6083,30]]],
+["azul","아줄 바이 마우지","AZUL BY MOUSSY","몸에 붙는 시크한 캐주얼",[["umie","사우스몰 1층",""]],["f_u255e"],"https://azul-m.com/",[["s_azul_18","크림 니트",4400,20],["s_azul_12","레이스 니트",3492,30],["s_azul_16","집업 가디건",2475,55],["s_azul_4","퍼 코트",7991,20],["s_azul_10","보아 재킷",5393,40],["s_azul_14","트렌치코트",7194,40]]],
+["shoo","슈 라 루","SHOO・LA・RUE","일상복부터 유행 옷까지",[["umie","사우스몰 3층","최대 50% 세일"]],["f_u32e"],"",[]],
+["dessin","데상, 갤러스트","Dessin / GALLEST","차분한 출근복과 일상복",[["umie","사우스몰 1층",""]],["f_u188e"],"",[]],
+["crosset","온워드 크로셋 셀렉트","ONWARD CROSSET SELECT","온워드 여러 브랜드를 모은 매장",[["umie","사우스몰 1층","2점 이상 사면 10% 할인"]],["f_u274e"],"",[]],
+["ikka","이카","ikka","편한 일상복",[["umie","노스몰 2층","30% 세일"]],["f_u219e"],"",[]],
+["gorge","고지","GORGE","부담 적은 가격의 유행 옷",[["umie","사우스몰 3층","2점 이상 사면 10% 할인(1/5까지)"]],["f_u33e"],"",[]],
+["woody","우디 하우스","woody house","교토 마이즈루에서 시작한 편집숍",[["umie","사우스몰 1층",""]],["f_u205e"],"",[]],
+["rodeo","로데오 크라운즈","RODEO CROWNS","스케이트, 서핑 느낌 캐주얼",[["umie","사우스몰 1층",""]],["f_u249e"],"",[]],
+["wego","위고","WEGO","하라주쿠 길거리 스타일",[["umie","사우스몰 3층",""]],["f_u37e"],"",[]],
+["graniph","그라니프","graniph","그림 티셔츠와 캐릭터 협업 옷",[["umie","사우스몰 1층",""]],["f_u275e"],"",[]],
+["comme","콤사 이즘","COMME CA ISM","흑백 위주 단정한 가족 옷",[["umie","사우스몰 2층",""]],["f_u206e"],"",[]],
+["bean","엘엘빈","L.L.Bean","토트백, 플리스, 부츠",[["umie","사우스몰 2층",""]],["f_u251e"],"",[]],
+["otr","오리엔탈 트래픽","ORiental TRaffic","사이즈가 다양한 여자 구두와 부츠",[["umie","사우스몰 2층",""]],["f_u197e"],"",[]],
+["zara","자라","ZARA","유행 옷",[["umie","노스몰 1층",""]],["f_u49e"],"",[]],
+["hm","에이치앤엠","H&M","부담 적은 유행 옷",[["umie","노스몰 2층",""]],["f_u50e"],"",[]],
+["uq","유니클로","UNIQLO","큰 매장에만 있는 상품도 있어요",[["umie","노스몰 3층",""]],["f_u52e"],"",[]],
+["gu","지유","GU","유니클로보다 싼 유행 옷",[["umie","노스몰 5층","겨울 아우터와 니트 할인"]],[],"",[]],
+["muji","무인양품","無印良品","옷, 생활용품, 과자",[["umie","노스몰 1층",""]],["f_u166e"],"",[]],
 ["big","빅 타임","BIG TIME","미국, 유럽 빈티지. 11~21시",[["motomachi","3초메",""]],["f_k386x1"],"",[]]
 ];
 const SBI=Object.fromEntries(SB.map(b=>[b[0],b])),SBF={};for(const b of SB)for(const f of b[5])SBF[f]=b[0];
@@ -934,23 +954,23 @@ const szPr=b=>{const v=b[7].map(x=>x[2]).filter(Boolean).sort((a,c)=>a-c);return
 const szT=b=>{const p=szPr(b);return p?p[2]<10000?0:p[2]<30000?1:2:-1};
 const szOff=b=>{const o=b[7].map(x=>x[3]).filter(Boolean);return o.length?Math.min(...o)===Math.max(...o)?o[0]+'%':Math.min(...o)+'~'+Math.max(...o)+'%':''};
 const szN=()=>SB.filter(b=>S.sf?.[b[0]]).length;
-const szRow=()=>SB.filter(b=>(!SHF.g||b[4].some(x=>x[0]===SHF.g))&&(SHF.t<0||szT(b)===SHF.t)&&(!SHF.sale||b[4].some(x=>x[2]&&(!SHF.g||x[0]===SHF.g)))&&(!SHF.fav||S.sf?.[b[0]])).sort((x,y)=>!!S.sn?.[x[0]]-!!S.sn?.[y[0]]);
+const szRow=()=>SB.filter(b=>(!SHF.g||b[4].some(x=>x[0]===SHF.g))&&(SHF.t<0||szT(b)===SHF.t)&&(!SHF.sale||b[4].some(x=>x[2]&&(!SHF.g||x[0]===SHF.g)))&&(!SHF.fav||S.sf?.[b[0]])).sort((x,y)=>!!S.sn?.[x[0]]-!!S.sn?.[y[0]]||!y[7].length*-1+!x[7].length);
 const szH=(b,w)=>{const on=!!S.sf?.[b[0]];return`<button class="shh${on?' on':''}" data-sf="${b[0]}" aria-pressed="${on}" aria-label="${esc(b[1])} 가고 싶어요">${on?'♥':'♡'}${w?(on?' 가고 싶어요':' 가고 싶어요'):''}</button>`};
 const szB=(b,w)=>{const on=!!S.sn?.[b[0]];return`<button class="shn${on?' on':''}" data-sn2="${b[0]}" aria-pressed="${on}" aria-label="${esc(b[1])} 별로">👎${w||on?' 별로':''}</button>`};
-const szI=x=>`<span class="shi"><img src="img/${x[0]}.jpg" alt="${esc(x[1])}" loading="lazy">${x[2]?`<b>${yen(x[2])}</b>`:''}${x[3]?`<i>${x[3]}%↓</i>`:''}</span>`;
+const szI=x=>`<span class="shi"><img src="img/${x[0]}.jpg" alt="${esc(x[1])}" loading="lazy">${x[2]?`<b>${yen(x[2])}</b>`:''}${x[3]?`<i class="onl">온라인 ${x[3]}%↓</i>`:''}</span>`;
 const szPt=b=>{const p=szPr(b);return p?`${yen(p[0])}${p[1]>p[0]?' ~ '+yen(p[1]):''}`:'값은 확인 못 했어요'};
-const szC=b=>`<article class="card shc${S.sn?.[b[0]]?' meh':''}"><div class="shx"><button class="sht" data-sb="${b[0]}"><b>${esc(b[1])}</b><span>${esc(b[3])}</span></button>${szB(b)}${szH(b)}</div><button class="shs" data-sb="${b[0]}" aria-label="${esc(b[1])} 옷 보기">${b[7].map(szI).join('')}${b[5].map(f=>`<span class="shi w"><img src="img/${f}.jpg" alt="" loading="lazy"><em>매장</em></span>`).join('')}</button><p class="shp">${szPr(b)?`<b>${szPt(b)}</b>${szOff(b)?` · 온라인몰 일부 ${szOff(b)} 할인`:''}`:`<span class="sub">${szPt(b)}</span>`}</p><p class="shg">${b[4].map(x=>`<span>${SG[x[0]]}${x[1]?' '+x[1]:''}${x[2]?` <i>${x[2]}</i>`:''}</span>`).join('')}</p></article>`;
+const szC=b=>`<article class="card shc${S.sn?.[b[0]]?' meh':''}"><div class="shx"><button class="sht" data-sb="${b[0]}"><b>${esc(b[1])}</b><span>${esc(b[3])}</span></button>${szB(b)}${szH(b)}</div>${b[5].length+b[7].length?`<button class="shs" data-sb="${b[0]}" aria-label="${esc(b[1])} 옷 보기">${b[7].map(szI).join('')}${b[5].map(f=>`<span class="shi w"><img src="img/${f}.jpg" alt="" loading="lazy"><em>매장</em></span>`).join('')}</button>`:''}<p class="shp">${szPr(b)?`<b>${szPt(b)}</b>${szOff(b)?` · 온라인몰 일부 ${szOff(b)} 할인`:''}`:`<span class="sub">${szPt(b)}</span>`}</p><p class="shg">${b[4].map(x=>`<span>${SG[x[0]]}${x[1]?' '+x[1]:''}${x[2]?` <i>매장 ${x[2]}</i>`:''}</span>`).join('')}</p></article>`;
 function shopTab(){const r=szRow(),c=(on,a,t)=>`<button class="chip${on?' on':''}" ${a} aria-pressed="${on}">${t}</button>`;
 $('#shop').innerHTML=`<div class="hrow"><h1>쇼핑</h1><button class="sqb" data-sq>🔍 검색</button></div><p class="sub" style="margin:6px 0 14px">옷집을 브랜드로 모았어요. ♡는 따로 모이고, 👎는 흐려져서 맨 아래로 가요.</p>
 <div class="chips">${c(!SHF.g,'data-sg=""','전체')}${Object.keys(SG).map(k=>c(SHF.g===k,`data-sg="${k}"`,SG[k])).join('')}</div>
 <div class="chips">${c(SHF.fav,'data-sv','♥ 관심 <span id="shn">'+szN()+'</span>')}${c(SHF.sale,'data-ss','매장 세일')}${STI.map((t,i)=>c(SHF.t===i,`data-st="${i}"`,t)).join('')}</div>
 <p class="sub" style="margin-bottom:10px">${r.length}곳${SHF.g?` · ${SG[SHF.g]} 1/3 ${SHF.g==='motomachi'?'가게마다 달라요':hh(P[SHF.g].h[2])}`:''}</p>
 ${r.map(szC).join('')||`<div class="card"><p>${SHF.fav&&!szN()?'아직 ♡를 누른 곳이 없어요.':'맞는 곳이 없어요.'}</p><button class="go" style="margin-top:10px" data-sx>처음으로</button></div>`}
-<p class="sub">값은 1/2에 본 온라인몰 값이에요. 매장 재고와 할인은 다를 수 있어요. 매장 세일은 건물 공식 공지에서 봤고, 빠지는 상품도 있어요. ${SSRC.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]} 세일 공지</a>`).join(', ')}</p>`}
+<p class="sub">옷 밑의 값과 「온라인」 할인은 1/2에 본 온라인몰 것이라 매장과 다를 수 있어요. 빨간 글씨 「매장」이 그 건물에서 하는 세일이에요. 매장 세일은 건물 공식 공지에서 봤고, 빠지는 상품도 있어요. ${SSRC.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]} 세일 공지</a>`).join(', ')}</p>`}
 function brand(id){const b=SBI[id],s=$('#sheet');SHB=null;sel=null;
 s.innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><div class="sh" id="shb"><h2 style="margin-right:60px">${esc(b[1])}</h2><p class="jp">${esc(b[2])}</p><p style="margin:8px 0 12px">${esc(b[3])}</p><div class="shw">${szH(b,1)}${szB(b,1)}</div>
-<h3 class="flh">있는 곳</h3>${b[4].map(x=>`<button class="card shl" data-sl="${x[0]}:${id}"><b>${SG[x[0]]}${x[1]?' '+x[1]:''}</b><span>${x[0]==='motomachi'?'':'1/3 '+hh(P[x[0]].h[2])+'<br>'}${x[2]?`<i>${x[2]}</i>`:SGS[x[0]]}</span></button>`).join('')}
-${b[7].length?`<h3 class="flh">이런 옷<small>${szPr(b)?szPt(b):''}</small></h3><div class="shgr">${b[7].map(x=>`<div><img src="img/${x[0]}.jpg" alt="" loading="lazy"><b>${x[2]?yen(x[2]):'값 확인 못 함'}</b>${x[3]?`<i>${x[3]}%↓</i>`:''}<span>${esc(x[1])}${x[4]?' · 온라인 품절':''}</span></div>`).join('')}</div>`:''}
+<h3 class="flh">있는 곳</h3>${b[4].map(x=>`<button class="card shl" data-sl="${x[0]}:${id}"><b>${SG[x[0]]}${x[1]?' '+x[1]:''}</b><span>${x[0]==='motomachi'?'':'1/3 '+hh(P[x[0]].h[2])+'<br>'}${x[2]?`<i>매장 ${x[2]}</i>`:SGS[x[0]]}</span></button>`).join('')}
+${b[7].length?`<h3 class="flh">이런 옷<small>${szPr(b)?szPt(b):''}</small></h3><div class="shgr">${b[7].map(x=>`<div><img src="img/${x[0]}.jpg" alt="" loading="lazy"><b>${x[2]?yen(x[2]):'값 확인 못 함'}</b>${x[3]?`<i class="onl">온라인 ${x[3]}%↓</i>`:''}<span>${esc(x[1])}${x[4]?' · 온라인 품절':''}</span></div>`).join('')}</div>`:''}
 ${b[5].length?`<h3 class="flh">매장 사진</h3><div class="flg">${b[5].map(f=>`<img src="img/${f}.jpg" alt="" loading="lazy">`).join('')}</div><p class="sub" style="margin-top:8px">다른 지점이나 브랜드 공식 사진도 섞여 있어요.</p>`:''}
 <p class="sub" style="margin-top:16px">${b[7].length?'값은 1/2에 본 온라인몰 값이에요. 같은 옷이 매장에 없을 수 있어요.':'이 집 옷값은 온라인에서 확인 못 했어요.'}</p>${b[6]?`<a class="btn" style="margin-top:12px" href="${b[6]}" target="_blank" rel="noopener">온라인몰에서 더 보기</a>`:''}</div>`;if(!s.open)s.showModal();s.scrollTop=0}
 function szRe(i){const y=scrollY,s=$('#sheet');if(s.open&&$('#shb')){const b=SBI[i],w=$('.shw');w.innerHTML=szH(b,1)+szB(b,1);return}if(tab==='shop'&&!s.open){const x=$$('#shop .chips').map(e=>e.scrollLeft);shopTab();$$('#shop .chips').forEach((e,k)=>e.scrollLeft=x[k]);scrollTo(0,y)}}
