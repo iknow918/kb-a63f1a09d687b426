@@ -254,7 +254,7 @@ const agList=()=>`<p class="sub">블로그 107편과 릴스, 아리마 관광협
 <button class="card odc" data-ar><b>🚌 버스 시간표</b><span>타는 곳과 돌아오는 곳도 있어요.</span></button>
 <h3 class="bh">미리 알면 좋아요</h3><ul class="agu"><li>현금을 챙기세요. 현금만 받는 작은 가게가 있어요.</li><li>오후 5시면 대부분 닫아요. 먹을 것부터 들르세요.</li><li>아침은 0도쯤, 낮은 3도쯤이에요. 따뜻하게 입으세요.</li><li>수건을 가져가세요. 족욕할 때도 써요.</li><li>탄산 원천 공원은 구글에 임시 휴업으로 나와서 뺐어요.</li></ul>
 ${agSec('꼭 먹을 것','후기에 많이 나오고 평도 좋은 순서예요.',['takenaka','becasse','kutsurogi','stagione','wagashi'])}
-${agSec('더 먹을 것','',['mitarashi','yunohana','ar18','gonsoba','shiba','karakuri','mamekiyo','kurinosato','dosanjin','abrew','maenaka'])}
+${agSec('더 먹을 것','',['inano','mitarashi','yunohana','ar18','gonsoba','shiba','karakuri','mamekiyo','kurinosato','dosanjin','abrew','maenaka'])}
 ${agSec('온천','',['kinnoyu','ginnoyu','taiko'])}
 ${agSec('볼 곳과 선물','',['tenjin','nenebashi','mitsumori','onsenji','tosen','yudono','toymus'])}
 <h3 class="bh">어디서 봤나</h3><p class="agl">${[['새해 행사 안내','https://www.arima-onsen.com/27/3629/'],['새해 영업시간','https://www.arima-onsen.com/49/3228/'],['블로그: 간식 총정리','https://blog.naver.com/julesmin/224434890850'],['블로그: 당일치기','https://blog.naver.com/daily_merry/224538477697'],['블로그: 간식 비교','https://blog.naver.com/run_bella/224448915314'],['블로그: 산책 코스','https://blog.naver.com/watchstyle/224526581712'],['릴스: dungsil.trip','https://www.instagram.com/p/DgxH9AoTzOr/'],['릴스: laun_kr','https://www.instagram.com/p/Dgus_RETb0k/'],['릴스: travella.trip','https://www.instagram.com/p/DfMEwpIBArq/']].map(x=>`<a class="go" href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join('')}</p>`;
