@@ -90,7 +90,7 @@ function big(k){if($('#sheet').open){if($('#odl'))ODB=$('#sheet').scrollTop;if($
 // 검색. 이름, 메뉴, 동네, 후기 글까지 본다. 같은 뜻의 말은 SYN으로 묶는다
 const SK={q:'',from:false},SYN=[['오뎅','어묵'],['스시','초밥'],['라멘','라면'],['카페','커피'],['고베규','와규','스테이크'],['술집','이자카야'],['드럭스토어','약국'],['온천','목욕탕'],['꼬치','야키토리'],['만두','교자'],['돈카츠','돈까스']];
 const skHit=q=>{const nm=s=>String(s||'').toLowerCase().replace(/\s+/g,''),ws=q.toLowerCase().split(/\s+/).filter(Boolean).map(w=>SYN.find(g=>g.includes(w))||[w]);if(!ws.length)return[];
-return Object.entries({...P,...Q}).map(([i,p])=>{const f=[[nm(p.n+p.j),4],[nm([p.c,p.m,p.rm,i==='montplus'?MPT:''].join('|')),2],[nm([p.a,p.o,p.g,p.tg,p.w,...(p.rl||[]).flatMap(x=>[x.s,x.m,x.t])].join('|')),1]];let s=0;for(const g of ws){const b=Math.max(0,...f.filter(([t])=>g.some(w=>t.includes(w))).map(x=>x[1]));if(!b)return null;s+=b}return[i,s,p.h[day]==='x',p.st]}).filter(Boolean).sort((a,b)=>b[1]-a[1]||a[2]-b[2]||b[3]-a[3]).map(x=>x[0])};
+return Object.entries({...P,...Q}).map(([i,p])=>{const f=[[nm(p.n+p.j),4],[nm([p.c,p.m,p.rm,i==='montplus'?MPT:'',flT(i)].join('|')),2],[nm([p.a,p.o,p.g,p.tg,p.w,...(p.rl||[]).flatMap(x=>[x.s,x.m,x.t])].join('|')),1]];let s=0;for(const g of ws){const b=Math.max(0,...f.filter(([t])=>g.some(w=>t.includes(w))).map(x=>x[1]));if(!b)return null;s+=b}return[i,s,p.h[day]==='x',p.st]}).filter(Boolean).sort((a,b)=>b[1]-a[1]||a[2]-b[2]||b[3]-a[3]).map(x=>x[0])};
 // 저장했지만 1/1~3에 쉬어서 12-31에 뺀 곳. 검색하면 까닭을 알려 준다. [이름, 찾는 말, 알림, 릴스]
 const GONE=[['타카타야 (오뎅바)','타카타야 쿄점 高田屋 京店 오뎅바 어묵바 신카이치','12/27부터 1/3까지 쉬어서 뺐어요. 1/4에 열어요.','DgUrwA2zGYi'],['고에몬 (이자카야)','고에몬 ごえもん 이자카야 술집 고등어 산도 사바산도','새해에 쉬어서 뺐어요.','DdRdy_HvcS3']];
 const skGone=q=>{const ws=q.toLowerCase().split(/\s+/).filter(Boolean).map(w=>SYN.find(g=>g.includes(w))||[w]);return ws.length?GONE.filter(x=>ws.every(g=>g.some(w=>(x[0]+x[1]).toLowerCase().includes(w)))).map(x=>`<div class="card"><b>${x[0]}</b><p style="margin-top:4px">저장한 곳인데 ${x[2]}</p><a class="go" style="margin-top:10px" href="https://www.instagram.com/p/${x[3]}/" target="_blank" rel="noopener">저장한 릴스 보기</a></div>`).join(''):''};
@@ -101,7 +101,7 @@ document.addEventListener('keydown',e=>{if(e.target.id==='skq'&&e.key==='Enter')
 function sheet(id){sel=id;if(Q[id])return shopSheet(id);const p=P[id];
 $('#sheet').innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><img class="hero" src="img/${id}.jpg" alt="${esc(p.n)}"><div class="sh"><h2>${esc(p.n)}</h2><p class="jp" lang="ja">${esc(p.j)}</p><p class="sub">${esc(p.a)} · ${esc(p.c)}${p.mom?' · 엄마 카드에 있던 곳':''}${p.pc?` · <a href="${p.pc[1]}" target="_blank" rel="noopener">사진: ${esc(p.pc[0])}</a>`:''}</p>
 <div class="pick"><button class="chip ${S.fav[id]?'heart':''}" data-mk="fav" aria-pressed="${!!S.fav[id]}">${S.fav[id]?'♥ 가고 싶어요':'♡ 가고 싶어요'}</button><button class="chip ${S.skip[id]?'on':''}" data-mk="skip" aria-pressed="${!!S.skip[id]}">🙈 안 갈 듯</button></div>
-${p.a==='아리마'?agBtn+'<button class="card odc" data-ar><b>🚌 아리마 가는 버스</b><span>시간표와 타는 곳 보기</span></button>':''}${id==='montplus'?'<button class="card odc" data-mpj><b>🍰 케이크 '+MP.flatMap(g=>g[1]).length+'가지 보기</b><span>사진, 재료, 먹어 본 사람들 평이 있어요.</span></button>':''}${road(p)}${reel(p)}<div class="card"><h3>별점과 후기</h3><div class="rt"><span><b>구글 ${p.st.toFixed(1)}</b><small>${p.rn?esc(p.rn)+' 후기 ':''}${p.cn.toLocaleString()}개</small></span><a class="go" href="${gm(p)}" target="_blank" rel="noopener">후기 보기</a></div>${p.tb?`<div class="rt"><span><b>타베로그 <i class="tb">${p.tr.toFixed(2)}</i></b><small>일본 사람들 후기 ${p.tn.toLocaleString()}개</small></span><a class="go" href="${tbl(p)}" target="_blank" rel="noopener">후기 보기</a></div><p class="sub" style="margin-top:8px">타베로그는 점수가 짜요. 3.5만 넘어도 잘하는 집이에요.</p>`:''}${p.rn?`<p class="sub" style="margin-top:8px">구글엔 거리 별점이 없어서 거리에 있는 ${esc(p.rn)} 별점을 적었어요.</p>`:''}</div>
+${p.a==='아리마'?agBtn+'<button class="card odc" data-ar><b>🚌 아리마 가는 버스</b><span>시간표와 타는 곳 보기</span></button>':''}${FL[id]?'<button class="card odc" data-fl><b>🏬 층별 매장 보기</b><span>층마다 무슨 가게가 있는지 사진으로 보여 줘요.</span></button>':''}${id==='montplus'?'<button class="card odc" data-mpj><b>🍰 케이크 '+MP.flatMap(g=>g[1]).length+'가지 보기</b><span>사진, 재료, 먹어 본 사람들 평이 있어요.</span></button>':''}${road(p)}${reel(p)}<div class="card"><h3>별점과 후기</h3><div class="rt"><span><b>구글 ${p.st.toFixed(1)}</b><small>${p.rn?esc(p.rn)+' 후기 ':''}${p.cn.toLocaleString()}개</small></span><a class="go" href="${gm(p)}" target="_blank" rel="noopener">후기 보기</a></div>${p.tb?`<div class="rt"><span><b>타베로그 <i class="tb">${p.tr.toFixed(2)}</i></b><small>일본 사람들 후기 ${p.tn.toLocaleString()}개</small></span><a class="go" href="${tbl(p)}" target="_blank" rel="noopener">후기 보기</a></div><p class="sub" style="margin-top:8px">타베로그는 점수가 짜요. 3.5만 넘어도 잘하는 집이에요.</p>`:''}${p.rn?`<p class="sub" style="margin-top:8px">구글엔 거리 별점이 없어서 거리에 있는 ${esc(p.rn)} 별점을 적었어요.</p>`:''}</div>
 <div class="card"><h3>다녀온 사람들 말로는</h3>${p.tg?`<p><b>구글</b> ${esc(p.g)}</p><p style="margin-top:8px"><b>타베로그</b> ${esc(p.tg)}</p>`:`<p>${esc(p.g)}</p>`}<p style="margin-top:8px"><b>알고 가기</b> ${esc(p.w)}</p>${p.m?`<p style="margin-top:8px"><b>시킬 것</b> ${esc(p.m)}</p>`:''}</div>
 ${rsv(p)}<div class="card"><h3>여는 시간</h3><dl class="kv">${p.h.map((h,i)=>`<dt>${DAYS[i][0]} ${DAYS[i][1]}</dt><dd class="${h==='x'?'x':''}">${hh(h)}</dd>`).join('')}</dl>${p.h.every(h=>h==='24')?'':`<p class="sub" style="margin-top:8px">${p.h.every(h=>h==='?')?'구글 지도에서 확인하세요':SRC[p.s]}</p>`}</div>${id==='montplus'?mpList():''}</div>
 <div class="act"><button class="btn" data-mk="went" aria-pressed="${!!S.went[id]}">${S.went[id]?'↩ 안 갔어요':'✓ 다녀옴'}</button><button class="btn" data-om>지도</button><a class="btn pri" href="${gd(p)}" target="_blank" rel="noopener">${p.ln?'시작점 길찾기':'길찾기'}</a></div>`;
@@ -277,6 +277,122 @@ const MP=[['먼저 볼 것',[
 let MPB=null;const MPT=MP.flatMap(g=>g[1]).flatMap(b=>[b[1],b[2],b[3],b[5]]).join('|')+'|케이크|케익|아이스크림|젤라토';
 const mpRow=b=>`<div class="ck buy">${b[0]?`<button type="button" data-big="${b[0]}" aria-label="${b[1]} 사진 크게 보기"><img src="img/${b[0]}.jpg" alt="" loading="lazy"></button>`:''}<span><b>${b[1]}</b><i><span lang="ja">${b[2]}</span> · ${b[3]}</i><small>${b[5]}</small><small><strong>후기</strong> ${b[6]||'이 케이크 얘기는 못 찾았어요.'}</small>${b[4]||b[7]?`<small class="bm">${[b[4],b[7]?'🍷 술이 들어가요':''].filter(Boolean).join(' · ')}</small>`:''}</span></div>`;
 const mpList=()=>`<div id="mpl" style="scroll-margin-top:56px"><h2 style="margin:26px 0 8px">케이크 ${MP.flatMap(g=>g[1]).length}가지</h2><p class="sub">날마다 25~30가지가 나와서 없는 것도 있어요. 요즘은 하나에 700~800엔쯤이고, 적은 값은 최근 후기에 나온 값이에요. 사진을 누르면 크게 나와서 직원에게 보여 주기 좋아요.</p>${MP.map(g=>`<h3 class="bh" style="margin-top:22px">${g[0]}</h3>${g[1].map(mpRow).join('')}`).join('')}<h3 class="bh" style="margin-top:22px">아이스크림</h3><p>안 기다리고 바로 살 수 있대요. 피스타치오가 진하고 맛있다는 말이 가장 많아요. 소금 맛은 진한 바닐라에 살짝 짭짤하대요. 한 가지 600엔, 두 가지 750엔이라는 후기가 있어요.</p><p class="sub" style="margin-top:14px">사진과 재료 설명은 <a href="https://montplus.com/lesgateaux/" target="_blank" rel="noopener">몽플류 공식 사이트</a>에서, 평은 구글 후기 390개 가운데 케이크 얘기가 나온 것과 블로그에서 모았어요.</p></div>`;
+// 백화점 층별 매장(2027-01-02, 각 공식 층별 안내). [층, 무엇, [[사진, 이름, 원래 이름, 한 줄, 1=브랜드 사진 2=다른 지점]], 그 밖에]
+const FL={"mint":{"n":"민트 고베","sub":"1/3 일요일 11~20시, 식당가는 23시까지예요. 여성복은 2층부터 5층까지예요. 세일은 1/11까지고, 빠지는 상품도 있어요.","src":["https://mint-kobe.jp/floor/","민트 고베 공식 사이트"],"f":[["2층","여성복 편집숍",[["f_mua2","유나이티드 애로우즈","UNITED ARROWS","단정한 일본 편집숍 옷. 세일 30~40%"],
+["f_mdeuxiemeclasse2","두지엠 클라스","Deuxième Classe","깔끔하고 힘 뺀 어른 캐주얼"],
+["f_mspickandspan2","스픽 앤 스팬, 프레임워크","Spick & Span / FRAMeWORK","니트, 데님 같은 편한 일상복"],
+["f_mplage2","플라주","Plage","여유 있는 핏의 일상복"],
+["f_mhpfrance2","아슈페 프랑스","H.P.FRANCE","개성 있는 액세서리, 가방, 모자"]],""],
+["3층","남녀 편집숍, 신발",[["f_madametrope1","아담 에 로페","ADAM ET ROPÉ","유행을 살짝 섞은 일상복. 세일 20~50%"],
+["f_murbanresearch2","어반 리서치","URBAN RESEARCH","옷과 빈티지, 소품. 세일 30%부터"],
+["f_mledome2","르돔 에디피스 에 이에나","EDIFICE et IÉNA","출근 때도 입기 좋은 프렌치풍 옷"],
+["f_mjournalstandard2","저널 스탠다드","JOURNAL STANDARD","편한 캐주얼과 겉옷"],
+["f_mbillysent1","빌리스","BILLY'S ENT","아디다스, 뉴발란스, 온, 호카 운동화"],
+["f_mhunter1","헌터","HUNTER","장화와 방수 신발, 가방"]],""],
+["4층","캐주얼, 가방, 안경",[["f_mb2nd2","비세컨드","B'2nd","일본 디자이너 옷을 모은 편집숍. 세일 20~40%"],
+["f_mmhl2","엠에이치엘","MHL.","마가렛 하우웰의 편한 작업복 느낌 옷"],
+["f_mbshop2","비숍","Bshop","기본 니트, 셔츠, 생활 잡화"],
+["f_mjohnbull2","존불","Johnbull","데님과 작업복 느낌 옷"],
+["f_mlavenham2","라벤햄","LAVENHAM","영국 누빔 재킷"],
+["f_mfredperry2","프레드 페리","FRED PERRY","피케 셔츠와 트레이닝 재킷"],
+["f_mmanhattanportage1","맨해튼 포티지","Manhattan Portage","가벼운 메신저백과 백팩"],
+["f_mbriefing2","브리핑","BRIEFING","튼튼한 가방과 골프 용품"],
+["f_mkaneko1","가네코 안경점","金子眼鏡店","일본 장인이 만든 안경테"]],""],
+["5층","여성복, 구두, 생활 잡화",[["f_mlin1","린","LIN.","리넨과 면으로 만든 편한 옷. 옷 전부 30%, 일부 50%"],
+["f_mookamitofukurou2","오오카미토 후쿠로","オオカミとフクロウ","잔잔하고 몽환적인 분위기의 여성복"],
+["f_memmafrancis2","엠마 프란시스","Emma Francis","고베에서 만든 발레 구두. 쿠션이 좋대요"],
+["f_mmarimekko1","마리메꼬","marimekko","꽃무늬 컵, 가방, 옷. 시즌 상품 30~40%"],
+["f_mguernika2","게르니카","guernika","그림이 들어간 티셔츠와 가방"],
+["f_mmarkeys2","마키즈","MARKEY'S","아이 옷과 모자"],
+["f_mmarks1","마크스 앤 웹","MARKS&WEB","식물 성분 비누, 핸드크림, 수건"],
+["f_mmlesnateathemint1","믈레즈나 티","MLESNA TEA","예쁜 상자에 든 홍차. 선물로 좋아요"],
+["f_mneue2","노이에","Neue","문구와 가죽 소품"],
+["f_martworkstudio2","아트워크 스튜디오","ARTWORK STUDIO","고베 조명 브랜드와 가구"],
+["f_manker1","앤커","Anker","충전기와 보조 배터리"],
+["f_mcallresponse1","콜 앤 리스폰스","CALL & RESPONSE","잘 늘어나는 남성복"]],""],
+["6층","운동복, 가방, 음반",[["f_madidas1","아디다스 오리지널스","adidas Originals","트레이닝복과 운동화"],
+["f_msalomon1","살로몬","SALOMON","트레킹화와 바람막이"],
+["f_mrunjourney1","런 저니","On","온(On) 러닝화와 운동복"],
+["f_msora2","소라","SORA","파타고니아 같은 아웃도어 옷"],
+["f_mtential2","텐셜","TENTIAL","쉴 때 입는 편한 옷"],
+["f_mmonolith2","모노리스","MONOLITH","검은색 위주의 단정한 가방"],
+["f_mgarminstore2","가민","GARMIN","스마트 워치"],
+["f_mmetossaunasoppi1","메토스 사우나 소피","Sauna Soppi","사우나 모자와 용품"],
+["f_mtowerrecords1","타워레코드","TOWER RECORDS","음반과 굿즈"],
+["f_meikokuya2","카페 에이코쿠야","英國屋","커피와 와플"]],""],
+["7층","식당",[["f_mkonana3","고나나","こなな","일본식 파스타"],
+["f_mkatsukura3","가쓰쿠라","かつくら","돈카츠"],
+["f_makafuji1","고베 아카후지","神戸赤ふじ","햄버그와 소 혀 구이"],
+["f_msaryo1","니조 사료","二条茶寮","일본 가정식 한 상"],
+["f_mudonnouta1","우동노우타","うどんの詩","우동"],
+["f_mtheseason3","더 시즌","THE SEASON","그릴 요리와 빵"],
+["f_mpasta3","파스타 데 파스타","Pasta de Pasta","파스타"],
+["f_mhanatare1","하나타레","はなたれ","철판 요리"],
+["f_mshijan2","시잔","シジャン","한국 음식"],
+["f_mstarbucks1","스타벅스","Starbucks",""]],""],
+["8층","식당",[["f_mtennichi3","긴자 텐이치","銀座 天一","튀김"],
+["f_mjojoen1","조조엔","叙々苑","고기구이"],
+["f_mmagoemon1","쓰키지 마고에몬","築地 孫右衛門","스시"],
+["f_mjindinrou1","진딘로","京鼎樓","샤오룽바오"],
+["f_mseirosyokudo3","세이로 쇼쿠도","セイロ食堂","찜 요리"],
+["f_m8thsea1","에이스 시","8TH SEA","굴 요리"],
+["f_malegria1","알레그리아","ALEGRIA","브라질 고기구이"],
+["f_mcazuela1","라 카수엘라","La Cazuela","스페인 안주와 와인"]],""],
+["지하 1층","마트와 식당",[],"고요 슈퍼, 규카쓰 교토 가쓰규, 장어 마루타카, 라멘, 교자, 굴과 와인 스시마루"],
+["9층","영화관",[],"OS 시네마즈"]]},"gallery":{"n":"고베 한큐 백화점","sub":"1/3 일요일 9~19시예요. 편하게 입을 여성복은 본관 3층과 5층, 디자이너 옷은 신관 2층과 3층이에요. 세금 환급은 9층이에요.","src":["https://www.hankyu-dept.co.jp/kobe/floor/","한큐 공식 층별 안내"],"f":[["3층","여성복, 구두, 가방. 신관은 디자이너 옷",[["f_g0","온워드 (23구, ICB)","オンワードクローゼットセレクト","단정한 출근복과 니트"],
+["f_btheory1","띠어리","Theory","군더더기 없는 재킷과 바지",1],
+["f_g3","체스티","Chesty","리본과 자수가 들어간 여성스러운 옷"],
+["f_bbluelabel1","블루라벨 크레스트브리지","BLUE LABEL CRESTBRIDGE","일본에서만 파는 체크무늬 영국풍 옷",1],
+["f_g5","폴로 랄프 로렌","Polo Ralph Lauren","니트, 셔츠, 모자"],
+["f_g12","아미 파리","AMI Paris","하트 로고 니트와 셔츠"],
+["f_bkitsune1","메종 키츠네","Maison Kitsuné","여우 로고 옷",1],
+["f_bkitamura2","기타무라","Kitamura","요코하마 가죽 가방과 지갑",1],
+["f_g32","믈레즈나 티 하우스","MLESNA TEA HOUSE","홍차 카페"]],"이네드, 로트레아몽, 우사기 온라인 편집 매장, 마리 퀀트. 가방은 코치, 토리버치, 훌라, 레스포색, 히로후. 신발은 어그, 캠퍼, 페리코, 헌터, 아식스 워킹, 베자. 신관은 아더에러, 비비안 웨스트우드, 오트리, 게이타 마루야마, 타트라스, 매킨토시"],
+["5층","편한 일상복, 아이 옷, 그릇. 신관은 무인양품",[["f_bshinzone2","더 신존","THE SHINZONE","데님과 치노 바지가 좋은 일본 브랜드",1],
+["f_borcival0","오시발","ORCIVAL","줄무늬 티셔츠",1],
+["f_g23","휴먼 우먼","HUMAN WOMAN","차분한 소재 좋은 일상복"],
+["f_g26","파밀리아","familiar","고베에서 시작한 아이 옷과 가방"]],"아니에스베와 카페, 단톤, 프레드 페리, 어퍼 하이츠, 레드카드 도쿄, 스탬프 앤 다이어리. 그릇은 이딸라, 아라비아, 킨토, 노리타케, 쿠치폴. 잠옷은 젤라토 피케"],
+["4층","우아한 여성복, 속옷, 찻잔. 신관은 로프트",[["f_g16","그레이스 콘티넨탈","GRACE CONTINENTAL","자수와 무늬가 화려한 원피스. 사진은 우메다점",2]],"네미카, 로렌 랄프 로렌, 헤르노, 푸치, 마리하, 사포트 서페이스. 속옷은 와코루. 찻잔은 웨지우드, 로열 코펜하겐, 마이센. 신관 로프트에서는 문구와 화장품을 팔아요"],
+["2층","화장품. 신관은 비싼 디자이너 옷",[["f_g30","아크네 스튜디오","Acne Studios","머플러와 데님. 비싼 편"],
+["f_g29","MM6 메종 마르지엘라","MM6","독특한 모양의 옷과 가방. 비싼 편"]],"메종 마르지엘라, 마르니, 질 샌더, 끌로에, 톰 브라운. 화장품은 디올, 샤넬, 나스, RMK, 쓰리, 수쿠, 사봉, 맥, 폴 앤 조"],
+["1층","명품, 액세서리",[],"구찌, 셀린느, 로에베, 생로랑, 발렌시아가, 티파니, 몽클레르, 꼼데가르송 포켓. 액세서리는 아가트, 4도씨, 스와로브스키. 신관에 블루보틀 커피가 있어요"],
+["지하 1층","과자, 빵, 반찬, 술",[],"고베 과자는 고베 후게쓰도, 곤차로프, 유하임, 모로조프, 앙리 샤르팡티에, 프로인들리브, 케니히스 크로네. 간식은 551 호라이 만두, 바통도르, 가토 페스타 하라다, 아카후쿠. 빵은 돈쿠"],
+["6층","편한 옷과 생활용품. 신관은 무인양품",[],"마치노 슈레 고베(그릇과 생활 소품), 하이컬러 블루버드 고베, 라 카스타(헤어), 마루후쿠 커피점"],
+["7층","남성복과 침구",[],"폴로 랄프 로렌, 다케오 키쿠치, 여행 가방(샘소나이트, 투미), 수건과 잠옷"],
+["8층","책, 큰 사이즈와 작은 사이즈 여성복",[["f_g33","유린도","有隣堂","책과 잡화"]],"치후레 화장품, 안경"],
+["9층","행사장, 세금 환급",[],"면세 수속하는 곳이 여기예요. 여권 원본을 챙기세요"]]},"daimaru":{"n":"다이마루 고베점","sub":"1/3 일요일 9시 30분~19시예요. 젊은 여성복은 3층, 차분한 여성복은 4층이에요. 세금 환급은 지하 2층이에요.","src":["https://www.daimaru.co.jp/kobe/floor/","다이마루 공식 층별 안내"],"f":[["3층","젊은 여성복과 가방",[["f_g37","스나이델","SNIDEL","여성스러운 원피스와 치마"],
+["f_g36","젤라토 피케","gelato pique","보들보들한 잠옷과 양말"],
+["f_g35","쉽스","SHIPS","단정한 일본 편집숍 옷"],
+["f_g45","유나이티드 애로우즈","UNITED ARROWS","깔끔한 출근복과 일상복"],
+["f_g42","하우스 투모로우랜드","House TOMORROWLAND","색이 차분한 니트와 겉옷"],
+["f_g41","노리즈","NOLLEY'S","단정하고 무난한 옷"],
+["f_bdsc0","더블 스탠다드 클로싱","DOUBLE STANDARD","세련된 도시풍 옷",1],
+["f_bmaxandco1","막스 앤 코","MAX&Co.","막스마라의 젊은 브랜드. 코트와 재킷",1],
+["f_g44","마크 제이콥스","MARC JACOBS","가방과 티셔츠"],
+["f_brusset1","러셋","russet","로고 무늬의 가벼운 가방",1],
+["f_g67","안테프리마 와이어백","ANTEPRIMA","반짝이는 철사실로 짠 가방"],
+["f_g52","사만사 타바사","Samantha Thavasa","귀여운 가방과 지갑"],
+["f_blongchamp3","롱샴","LONGCHAMP","접는 가방으로 유명해요",1],
+["f_g49","델리모 프루티 살롱","DEL'IMMO","과일차와 초콜릿 디저트 카페"]],"프레이 아이디, 셀포드, 띠어리, 아니에스베 가방, 폴 스미스, 에센스 오브 아나이, 르 씨엘 블루, 엘리오폴, 블루라벨 크레스트브리지. 가방은 코치, 토리버치, 훌라, 마이클 코어스, 레스포색, 보나벤투라"],
+["4층","차분한 여성복과 속옷",[["f_g34","아니에스베","agnès b.","카디건과 줄무늬 티셔츠"],
+["f_bmh3","마가렛 하우웰","MARGARET HOWELL","소재 좋은 셔츠와 가방",1],
+["f_g53","45R","45R","데님과 쪽빛 염색 옷. 비싼 편"],
+["f_g57","아도어","ADORE","몸에 잘 맞는 어른 여성복"]],"23구, 지유쿠, ICB, 인디비, 언타이틀, 휴먼 우먼, 시빌라, 위크엔드 막스마라, 존 스메들리. 속옷은 와코루"],
+["1층","화장품, 액세서리, 모자, 구두",[["f_g60","시로","SHIRO","은은한 향수와 핸드크림"],
+["f_btamburins1","탬버린즈","TAMBURINS","향수와 핸드크림. 한국 브랜드",1],
+["f_g61","카시라","CA4LA","모자"],
+["f_g62","아슈페 프랑스","H.P.FRANCE","개성 있는 액세서리와 가방"]],"액세서리는 아가트, 4도씨, 스타 주얼리. 향수는 딥티크, 조 말론. 화장품은 디올, 샤넬, 나스, RMK, 애딕션, 데코르테. 신발은 어그, 캠퍼. 카페라도 여기예요"],
+["7층","생활 잡화, 그릇",[["f_g66","나카가와 마사시치 상점","中川政七商店","일본 행주, 그릇, 양말. 선물로 좋아요"]],"칼 가게 기야, 타올 미술관 수건, 입욕제와 잠옷, 바카라, 스와로브스키"],
+["5층","아이 옷, 캐주얼, 아웃도어",[["f_g64","노스페이스","THE NORTH FACE","패딩과 바람막이"]],"산리오, 라코스테, 콜롬비아, 타미 힐피거, 미키하우스, 애프터눈티 티룸"],
+["2층","명품",[],"샤넬, 디올, 에르메스, 까르띠에, 티파니, 로에베, 펜디, 끌로에, 막스마라, 아미 파리"],
+["지하 1층","고베 과자, 빵, 반찬",[],"고베 후게쓰도, 곤차로프, 모토마치 케이크, 유하임, 모로조프, 앙리 샤르팡티에, 케니히스 크로네, 프레스 버터 샌드. 551 호라이 만두, 포트넘 앤 메이슨 홍차, 가야노야 육수, 루피시아 홍차"],
+["지하 2층","화장품, 문구, 세금 환급",[],"치후레, 문구. 면세 수속하는 곳이 여기예요. 여권 원본을 챙기세요"],
+["6층","남성복",[],"다케오 키쿠치, 투모로우랜드, 폴 스미스, 뉴발란스, 투미"],
+["8층","시계, 보석, 안경",[],"그랜드 세이코, 튜더, 안경점"],
+["9층, 10층","식당",[],"알포르토 카페, 다즈무라, 요타로, 피자 하우스 이탈리코. 미술 전시장도 9층이에요"]]}};
+let FLB=null,FLI=null;const flT=i=>FL[i]?FL[i].f.map(f=>[f[1],f[3],...f[2].map(x=>x.slice(1,4).join('|'))].join('|')).join('|'):'';
+function floors(id,y){const d=FL[id],s=$('#sheet');sel=id;FLI=id;FLB=null;s.innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><div class="sh" id="fll"><h2 style="margin:0 60px 8px 0">${d.n} 층별 매장</h2><p class="sub">${d.sub}</p><div class="skx" style="margin:12px 0 4px">${d.f.map((f,i)=>`<button class="chip" data-fj="${i}">${f[0]}</button>`).join('')}</div>${d.f.map((f,i)=>`<section id="fl${i}"><h3 class="flh">${f[0]}<small>${f[1]}</small></h3>${f[2].length?`<div class="flg">${f[2].map((x,j)=>`<button data-fp="${i}:${j}"><img src="img/${x[0]}.jpg" alt="" loading="lazy"><b>${esc(x[1])}</b><span>${esc(x[3])}</span></button>`).join('')}</div>`:''}${f[3]?`<p class="flo">${f[2].length?'<b>그 밖에</b> ':''}${esc(f[3])}</p>`:''}</section>`).join('')}<p class="sub" style="margin-top:18px">매장 목록은 <a href="${d.src[0]}" target="_blank" rel="noopener">${d.src[1]}</a>에서 봤어요. ${id==='mint'?'사진도 공식 사이트 것이에요.':'사진은 구글 지도와 브랜드 공식 사이트 것이에요. 매장이 많아서 아는 이름 위주로 골랐어요.'} 지금 걸린 옷은 사진과 달라요.</p></div>`;if(!s.open)s.showModal();s.scrollTop=y||0}
+function flBig(v){const[i,j]=v.split(':'),x=FL[FLI].f[i][2][j];FLB=$('#sheet').scrollTop;$('#sheet').innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><img class="bigp" src="img/${x[0]}.jpg" alt="${esc(x[1])}"><div class="sh"><h2>${esc(x[1])}</h2><p class="jp">${esc(x[2])}</p><p style="margin-top:8px"><b>${FL[FLI].n} ${FL[FLI].f[i][0]}</b></p><p>${esc(x[3])}</p>${x[4]?`<p class="sub" style="margin-top:8px">${x[4]===1?'이 매장이 아니라 브랜드 공식 사진이에요.':'이 매장이 아니라 다른 지점 사진이에요.'}</p>`:''}</div>`;$('#sheet').scrollTop=0}
 let ODB=null;
 const odRow=b=>`<div class="ck buy"><button type="button" data-big="${b[0]}" aria-label="${b[1]} 사진 크게 보기"><img src="img/${b[0]}.jpg" alt="" loading="lazy"></button><span><b>${b[1]}</b><i><span lang="ja">${b[2]}</span> · ${b[3]}</i><small>${b[5]}</small><small class="bm">${b[4]}</small></span></div>`;
 const odList=()=>`<p class="sub">고베 지역 세븐일레븐에서 파는 13가지예요. 값은 세금 포함이에요. 매장마다 없는 것이 있고, 오뎅을 아예 안 파는 매장도 있어요. 평은 일본 글과 리뷰에서 모았고 몇 년 된 것도 있어요.</p><h3 class="bh">오뎅을 판다는 후기가 있는 매장</h3>${card('sevoden')}${OD.map(g=>`<h3 class="bh">${g[0]}</h3>${g[1].map(odRow).join('')}`).join('')}<h3 class="bh">주문하는 법</h3><p>계산대 직원에게 말해요. 컵과 집게가 나와 있으면 직접 담아서 계산대로 가져가요. 사진을 눌러 크게 띄우고 보여 줘도 돼요.</p><div class="odq">${[['오뎅 있어요?','おでんはありますか','오뎅와 아리마스카'],['이거 하나 주세요','これをひとつください','코레오 히토츠 쿠다사이'],['국물 많이 주세요','つゆを多めにできますか','츠유오 오오메니 데키마스카'],['겨자 있어요?','からしはありますか','카라시와 아리마스카'],['미소 소스 있어요?','みそだれはありますか','미소다레와 아리마스카'],['이게 다예요','以上です','이조데스']].map(x=>`<p><b>${x[0]}</b><br><span lang="ja">${x[1]}</span><br><small>${x[2]}</small></p>`).join('')}</div>`;
@@ -477,7 +593,7 @@ const TABS=[['map','지도','<path d="M12 21s-7-6.500-7-12a7 7 0 0 1 14 0c0 5.50
 let tab='map';const draw=()=>{({today,eat:()=>list('eat'),do:()=>list('do'),map,more})[tab]()};
 function go(t,top=true){tab=TABS.some(x=>x[0]===t)?t:'map';$$('.v').forEach(v=>v.classList.toggle('on',v.id===tab));$('#bar').innerHTML=TABS.map(x=>`<button data-tab="${x[0]}" class="${x[0]===tab?'on':''}" ${x[0]===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${x[2]}</svg>${x[1]}</button>`).join('');draw();geoSync();mePaint();if(top)scrollTo(0,0)}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(e.target===$('#sheet'))$('#sheet').close();return}const d=b.dataset;if($('#agl')&&$('#sheet').open&&('open'in d||'ar'in d))AGB=$('#sheet').scrollTop;
-if('sq'in d)seek();else if(d.sw){SK.q=d.sw;seek()}else if(d.tab){history.replaceState(null,'','#'+d.tab);go(d.tab)}else if(d.day){day=+d.day;draw()}else if(d.open){if($('#skq'))SK.from=true;sheet(d.open)}else if('ag'in d){if($('#skq'))SK.from=true;guide()}else if('ap'in d){if($('#skq'))SK.from=true;aport()}else if('ar'in d){if($('#skq'))SK.from=true;arima()}else if(d.av){avOnly();mopen=false;foc=d.av;SK.from=false;if($('#sheet').open)$('#sheet').close();history.replaceState(null,'','#map');go('map')}else if('sn'in d){if($('#skq'))SK.from=true;snack()}else if('od'in d){if($('#skq'))SK.from=true;oden()}else if(d.big)big(d.big);else if('gs'in d){mclear();MF.eat=new Set();MF.do=new Set();mopen=false;history.replaceState(null,'','#map');go('map')}else if('gb'in d){busOnly(d.gb);mopen=false;history.replaceState(null,'','#map');go('map')}else if('ga'in d){atmOnly();mopen=false;history.replaceState(null,'','#map');go('map');setTimeout(atmView,90)}else if('mpj'in d)$('#mpl').scrollIntoView({block:'start'});else if('close'in d){if(MPB!==null){const y=MPB;MPB=null;sheet('montplus');$('#sheet').scrollTop=y}else if(AGB!==null)guide(AGB);else if(SNB!==null)snack(SNB);else if(ODB!==null)oden(ODB);else if(SK.from)seek();else $('#sheet').close()}
+if('sq'in d)seek();else if(d.sw){SK.q=d.sw;seek()}else if(d.tab){history.replaceState(null,'','#'+d.tab);go(d.tab)}else if(d.day){day=+d.day;draw()}else if(d.open){if($('#skq'))SK.from=true;sheet(d.open)}else if('ag'in d){if($('#skq'))SK.from=true;guide()}else if('ap'in d){if($('#skq'))SK.from=true;aport()}else if('ar'in d){if($('#skq'))SK.from=true;arima()}else if(d.av){avOnly();mopen=false;foc=d.av;SK.from=false;if($('#sheet').open)$('#sheet').close();history.replaceState(null,'','#map');go('map')}else if('sn'in d){if($('#skq'))SK.from=true;snack()}else if('od'in d){if($('#skq'))SK.from=true;oden()}else if(d.big)big(d.big);else if('gs'in d){mclear();MF.eat=new Set();MF.do=new Set();mopen=false;history.replaceState(null,'','#map');go('map')}else if('gb'in d){busOnly(d.gb);mopen=false;history.replaceState(null,'','#map');go('map')}else if('ga'in d){atmOnly();mopen=false;history.replaceState(null,'','#map');go('map');setTimeout(atmView,90)}else if('mpj'in d)$('#mpl').scrollIntoView({block:'start'});else if('fl'in d)floors(sel);else if(d.fj)$('#fl'+d.fj).scrollIntoView({block:'start'});else if(d.fp)flBig(d.fp);else if('close'in d){if(FLB!==null)floors(FLI,FLB);else if($('#fll'))sheet(FLI);else if(MPB!==null){const y=MPB;MPB=null;sheet('montplus');$('#sheet').scrollTop=y}else if(AGB!==null)guide(AGB);else if(SNB!==null)snack(SNB);else if(ODB!==null)oden(ODB);else if(SK.from)seek();else $('#sheet').close()}
 else if(d.fil){fil[tab]=d.fil;draw()}else if('oi'in d){inOnly=!inOnly;draw()}else if('oo'in d){openOnly[tab]=!openOnly[tab];draw()}else if(d.sort){if(d.sort==='near'&&(!pos||Date.now()-GEO.at>60000)&&!await locate()&&!pos){geoFail();return}sort=d.sort;draw()}
 else if(d.mp){const[k,v]=d.mp.split(':');flip(k,v);refil()}else if(d.md){day=+d.md;refil()}else if(d.mo==='1'){MF.op=!MF.op;refil()}else if(d.bs)busPick(+d.bs,true);else if(d.mb){if(MF.bus&&MF.bus!==d.mb){MF.bus=d.mb;if(!picked().length)mopen=false;refil()}else if(MF.bus){MF.bus=false;if(!MF.atm&&!MF.av&&[MF.eat,MF.do,MF.shop].every(x=>x&&!x.size))MF.eat=MF.do=MF.shop=null;refil()}else if(!MF.eat&&!MF.do&&!MF.shop&&!MF.g&&!MF.fav){busOnly(d.mb);mopen=false;refil()}else{MF.bus=d.mb;refil()}}else if(d.mv){if(MF.av){MF.av=false;if(!MF.bus&&!MF.atm&&[MF.eat,MF.do,MF.shop].every(x=>x&&!x.size))MF.eat=MF.do=MF.shop=null;refil()}else if(!MF.eat&&!MF.do&&!MF.shop&&!MF.g&&!MF.fav){avOnly();mopen=false;refil()}else{MF.av=true;refil()}}else if(d.ma){if(MF.atm){MF.atm=false;if(!MF.bus&&!MF.av&&[MF.eat,MF.do,MF.shop].every(x=>x&&!x.size))MF.eat=MF.do=MF.shop=null;refil()}else if(!MF.eat&&!MF.do&&!MF.shop&&!MF.g&&!MF.fav){atmOnly();mopen=false;refil();atmView()}else{MF.atm=true;refil()}}else if(d.mi){MF.in=!MF.in;refil()}else if(d.mf){MF.fav=!MF.fav;refil();if(MF.fav&&!mids.length)toast('「가고 싶어요」를 누른 곳이 아직 없어요')}else if('mx'in d){mclear();refil();fit()}else if('mo'in d)mfold(!mopen);else if(b.id==='mn'){if(!mids.length){mclear();refil();fit()}else fit(true)}
 else if(b.id==='me'){toast('내 위치 찾는 중…');if(await locate()){if(tab!=='map')return;mePaint();mfold(false);M.setView(pos,16,{animate:false});GEO.f=true;const a=Math.round(GEO.acc);toast(a>1000?'위치가 많이 대략이에요. 폰 위치 설정에서 「정확한 위치」를 켜 주세요':a>60?`지금은 ${a}m쯤 틀릴 수 있어요. 잡히는 대로 점이 맞춰져요`:'파란 점이 내 위치예요. 걸으면 따라와요')}else geoFail()}
@@ -488,7 +604,7 @@ else if(d.say){if(!window.speechSynthesis)return toast('이 폰에선 소리가 
 function keep(){const s=$('#sheet'),t=s.scrollTop;s._k=1;sheet(sel);s.scrollTop=t;s._k=0}
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.ck){S.ck[d.ck]=e.target.checked;save()}});
 document.addEventListener('toggle',e=>{const g=e.target.dataset?.g;if(g!=null)e.target.open?gOpen.add(+g):gOpen.delete(+g)},true);
-$('#sheet').addEventListener('close',()=>{SK.from=false;ODB=null;SNB=null;AGB=null;MPB=null;if($('#skq'))$('#sheet').innerHTML='';const y=scrollY;if(tab==='more')return;if(tab!=='map')draw();else map(true);scrollTo(0,y)});
+$('#sheet').addEventListener('close',()=>{SK.from=false;ODB=null;SNB=null;AGB=null;MPB=null;FLB=null;if($('#skq'))$('#sheet').innerHTML='';const y=scrollY;if(tab==='more')return;if(tab!=='map')draw();else map(true);scrollTo(0,y)});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 fetch('https://api.open-meteo.com/v1/forecast?latitude=34.69&longitude=135.19&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,wind_speed_10m_max&timezone=Asia%2FTokyo&start_date=2027-01-01&end_date=2027-01-03').then(r=>r.json()).then(j=>{const q=j.daily;if(q?.time?.length===3){WX=q.time.map((_,i)=>[q.weather_code[i],Math.round(q.temperature_2m_min[i]),Math.round(q.temperature_2m_max[i]),q.precipitation_probability_max[i],Math.round(q.wind_speed_10m_max[i])]);wxLive=true;if(tab==='today'&&!$('#sheet').open)today()}}).catch(()=>{});
 if(/^#[ms]=/.test(location.hash))history.replaceState(null,'',location.pathname+'#map');go(location.hash.slice(1)||'map');
