@@ -990,7 +990,7 @@ $('#shop').innerHTML=`<div class="hrow"><h1>쇼핑</h1><button class="sqb" data-
 <div class="chips">${c(SHF.fav,'data-sv','♥ 관심 <span id="shn">'+szN()+'</span>')}${c(SHF.sale,'data-ss','매장 세일')}${STI.map((t,i)=>c(SHF.t===i,`data-st="${i}"`,t)).join('')}</div>
 <p class="sub" style="margin-bottom:10px">${r.length}곳${SHF.g?` · ${SG[SHF.g]} 1/3 ${SHF.g==='motomachi'?'가게마다 달라요':szHr(SHF.g)}`:''}</p>
 ${r.map(szC).join('')||`<div class="card"><p>${SHF.fav&&!szN()?'아직 ♡를 누른 곳이 없어요.':'맞는 곳이 없어요.'}</p><button class="go" style="margin-top:10px" data-sx>처음으로</button></div>`}
-<p class="sub">사진 밑의 값과 「온라인」 할인은 1/2에 본 온라인몰 것이라 매장과 다를 수 있어요. 빨간 글씨 「매장」이 그 건물에서 하는 세일이에요. 매장 세일은 건물 공식 공지에서 봤고, 빠지는 상품도 있어요. ${SSRC.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]} 세일 공지</a>`).join(', ')}</p>`}
+<p class="sub">사진 밑의 값과 「온라인」 할인은 1/2에 본 온라인몰 것이라 매장과 다를 수 있어요. 빨간 글씨 「매장」이 그 건물에서 하는 세일이에요. 매장 세일은 건물 공식 공지에서 봤고, 빠지는 상품도 있어요. ${SSRC.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]} 세일 공지</a>`).join(', ')}</p>`;const on=$('#shop .chip.on');if(on)on.parentNode.scrollLeft=on.offsetLeft-40;}
 function brand(id){const b=SBI[id],s=$('#sheet');SHB=null;sel=null;
 s.innerHTML=`<button class="close" data-close aria-label="닫기">✕</button><div class="sh" id="shb"><h2 style="margin-right:60px">${esc(b[1])}</h2><p class="jp">${esc(b[2])}</p><p style="margin:8px 0 12px">${esc(b[3])}</p><div class="shw">${szH(b,1)}${szB(b,1)}</div>
 <h3 class="flh">있는 곳</h3>${b[4].map(x=>`<button class="card shl" data-sl="${x[0]}:${id}"><b>${SG[x[0]]}${x[1]?' '+x[1]:''}</b><span>${x[0]==='motomachi'?'':'1/3 '+szHr(x[0])+'<br>'}${x[2]?`<i>매장 ${x[2]}</i>`:SGS[x[0]]}</span></button>`).join('')}
@@ -1003,7 +1003,7 @@ if('sf'in d){S.sf??={};if(S.sf[d.sf])delete S.sf[d.sf];else{S.sf[d.sf]=1;if(S.sn
 if('sn2'in d){const i=d.sn2;S.sn??={};const on=!S.sn[i];if(on){S.sn[i]=1;if(S.sf)delete S.sf[i]}else delete S.sn[i];if(save())toast(on?'흐리게 하고 맨 아래로 내렸어요':'되돌렸어요');szRe(i);return true}
 if('sb'in d){if($('#skq'))SK.from=true;brand(d.sb);return true}
 if('sl'in d){const[g,i]=d.sl.split(':');sheet(g);SHB=i;$('#sheet').scrollTop=0;return true}
-if('sgo'in d){SHF={g:d.sgo,t:-1,sale:false,fav:false};$('#sheet').close();history.replaceState(null,'','#shop');go('shop');const c=$('#shop .chip.on');if(c)c.parentNode.scrollLeft=c.offsetLeft-40;return true}
+if('sgo'in d){SHF={g:d.sgo,t:-1,sale:false,fav:false};$('#sheet').close();history.replaceState(null,'','#shop');go('shop');return true}
 if('sg'in d)SHF.g=d.sg;else if('sv'in d)SHF.fav=!SHF.fav;else if('ss'in d)SHF.sale=!SHF.sale;else if('st'in d)SHF.t=SHF.t===+d.st?-1:+d.st;else if('sx'in d)SHF={g:'',t:-1,sale:false,fav:false};else return false;
 const x=$$('#shop .chips').map(e=>e.scrollLeft);shopTab();$$('#shop .chips').forEach((e,i)=>e.scrollLeft=x[i]);return true}
 const szHit=q=>{if(!q)return'';const k=q.toLowerCase().replace(/\s/g,''),r=SB.filter(b=>[b[1],b[2],b[3],...b[7].map(x=>x[1])].join('|').toLowerCase().replace(/\s/g,'').includes(k)).slice(0,8);return r.map(b=>`<button class="card shl" data-sb="${b[0]}"><b>🛍 ${esc(b[1])}</b><span>${b[4].map(x=>SG[x[0]]+(x[1]?' '+x[1]:'')).join(', ')}</span></button>`).join('')};
